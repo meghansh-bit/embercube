@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 
 interface EmberCubeLogoProps {
   variant?: 'horizontal' | 'compact' | 'icon' | 'footer' | 'social';
@@ -11,12 +11,28 @@ interface EmberCubeLogoProps {
 }
 
 export function EmberCubeMark({ className = 'w-9 h-9' }: { className?: string }) {
+  const [imageFailed, setImageFailed] = useState(false);
+
+  if (imageFailed) {
+    return (
+      <span role="img" aria-label="EmberCube logo" className={className + ' inline-flex items-center justify-center rounded-2xl border border-[#F0A52B]/50 bg-gradient-to-br from-[#30200C] via-[#151A1F] to-[#0B0D0F] shadow-[0_6px_24px_rgba(240,165,43,0.35)]'}>
+        <svg viewBox="0 0 64 64" className="w-[78%] h-[78%]" aria-hidden="true">
+          <path d="M32 4 55 17v29L32 59 9 46V17L32 4Z" fill="#F0A52B" />
+          <path d="m32 11 16 9v20L32 49 16 40V20l16-9Z" fill="#17130D" />
+          <path d="m32 15 12 7v14L32 43 20 36V22l12-7Z" fill="#FFCA66" />
+          <path d="m32 22 6 4v8l-6 4-6-4v-8l6-4Z" fill="#21170A" />
+        </svg>
+      </span>
+    );
+  }
+
   return (
     <img
       src="/assets/aistudio/file_000000000bc88207a29ae37ef2ff77de_7fa804df.png"
       alt="EmberCube Official Logo"
       referrerPolicy="no-referrer"
-      className={`${className} object-contain rounded-2xl border border-[#F0A52B]/40 shadow-[0_6px_24px_rgba(240,165,43,0.35)] bg-[#0B0D0F]`}
+      onError={() => setImageFailed(true)}
+      className={className + ' object-contain rounded-2xl border border-[#F0A52B]/40 shadow-[0_6px_24px_rgba(240,165,43,0.35)] bg-[#0B0D0F]'}
     />
   );
 }

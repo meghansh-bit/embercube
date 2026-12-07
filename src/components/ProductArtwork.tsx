@@ -118,6 +118,13 @@ export const THEME_PALETTES: Record<string, TierPalette> = {
   },
 };
 
+// Seed data stores source-tree paths; resolve them through Vite's asset graph for production.
+const bundledArtwork = import.meta.glob('../assets/images/*', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>;
+
 export function ProductArtwork({
   artworkUrl,
   artworkTheme,
@@ -134,7 +141,7 @@ export function ProductArtwork({
         className={`relative overflow-hidden bg-[#0E1216] flex items-center justify-center ${className}`}
       >
         <img
-          src={artworkUrl}
+          src={resolvedArtworkUrl}
           alt={name}
           referrerPolicy="no-referrer"
           onError={() => setImgFailed(true)}
