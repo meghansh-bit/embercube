@@ -13,8 +13,6 @@ interface RankPrefixPreviewProps {
   samplePlayer?: string;
 }
 
-// These are the original pixel-art prefixes cropped directly from the supplied texture sheet.
-// Keep this map as the single source of truth so every RankPrefixPreview uses the same assets.
 const OFFICIAL_PREFIX_TEXTURES: Record<string, string> = {
   TITAN: '/assets/rank-prefixes/titan.svg',
   PRIMAL: '/assets/rank-prefixes/primal.svg',
@@ -29,8 +27,11 @@ export function RankPrefixPreview({
   samplePlayer = 'Player',
 }: RankPrefixPreviewProps) {
   const tagLabel = (prefixTagText || rankName).trim().toUpperCase();
-  const officialTexture = OFFICIAL_PREFIX_TEXTURES[tagLabel] || OFFICIAL_PREFIX_TEXTURES[rankName.trim().toUpperCase()];
-  const textureUrl = officialTexture || prefixTextureUrl;
+  const officialTexture =
+    OFFICIAL_PREFIX_TEXTURES[tagLabel] ||
+    OFFICIAL_PREFIX_TEXTURES[rankName.trim().toUpperCase()];
+  // Elite is intentionally text-only until its real texture is supplied; don't reuse a fake badge.
+  const textureUrl = officialTexture || (tagLabel === 'ELITE' ? undefined : prefixTextureUrl);
   const height = size === 'lg' ? 22 : size === 'sm' ? 16 : 20;
 
   return (
@@ -46,7 +47,6 @@ export function RankPrefixPreview({
             draggable={false}
           />
         ) : (
-          // No fabricated badge: show a plain label until its real texture is supplied.
           <span className="shrink-0 font-mono font-bold tracking-wide text-white/90 text-xs">
             {tagLabel}
           </span>
