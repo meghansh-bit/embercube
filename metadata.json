@@ -1,0 +1,6 @@
+{
+  "name": "EmberCube Store",
+  "description": "Explore exclusive Minecraft ranks, crate keys and special bundle offers at the official EmberCube Minecraft server store.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

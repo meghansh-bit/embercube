@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#0B0D0F"/>
+  <path d="M32 8L54 20.5V43.5L32 56L10 43.5V20.5L32 8Z" fill="#151A1F" stroke="#F0A52B" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M32 8L54 20.5L32 32.5L10 20.5L32 8Z" fill="#232A32"/>
+  <path d="M10 20.5L32 32.5V56L10 43.5V20.5Z" fill="#151A1F"/>
+  <path d="M54 20.5L32 32.5V56L54 43.5V20.5Z" fill="#101418"/>
+  <path d="M32 19L43 25.5V38.5L32 45L21 38.5V25.5L32 19Z" fill="url(#emberCore)"/>
+  <path d="M32 21.5C35.2 25.5 37.5 28.4 37.5 32.1C37.5 35.4 35.1 38 32 38C28.9 38 26.5 35.4 26.5 32.1C26.5 29.8 27.6 28 29 26.3C29.4 28.1 30.6 29.1 31.8 29.1C30.8 26.8 31.1 24.1 32 21.5Z" fill="#FFF3D1"/>
+  <defs>
+    <linearGradient id="emberCore" x1="21" y1="19" x2="43" y2="45" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFCA66"/>
+      <stop offset="0.55" stop-color="#F0A52B"/>
+      <stop offset="1" stop-color="#D44E1B"/>
+    </linearGradient>
+  </defs>
+</svg>
