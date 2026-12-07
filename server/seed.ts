@@ -58,14 +58,15 @@ export const DEFAULT_CATEGORIES: CategoryInfo[] = [
 export const DEFAULT_PRODUCTS: Product[] = [
   {
     id: 'rank-elite',
-    slug: 'elite',
-    name: 'Elite',
+    slug: 'bolt',
+    name: 'Bolt',
     category: 'Ranks',
     shortDescription:
-      'High-utility rank adding /feed, /nick color styling, 8 homes, and boosted job multipliers.',
+      'Fast-paced utility rank with /feed, /nick color styling, 8 homes, and boosted job multipliers.',
     artworkUrl: '/src/assets/images/rank_elite_artwork_1796554179244.jpg',
-    artworkTheme: 'elite',
-    prefixTagText: 'ELITE',
+    artworkTheme: 'bolt',
+    prefixTextureUrl: '/assets/rank-prefixes/bolt.svg',
+    prefixTagText: 'BOLT',
     prefixColors: {
       bg: '#18222B',
       border: '#38BDF8',
@@ -79,7 +80,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     durationsSupported: ['30 Days', 'Lifetime'],
     gamemodesSupported: ['Lifesteal'],
     perks: [
-      'Custom [ELITE] pixel-art chat & tab prefix',
+      'Custom [BOLT] pixel-art chat & tab prefix',
       '8 /sethome locations + instant /tpa cooldown reduction',
       'Access to /kit elite + /feed command',
       'Custom display /nick formatting',
