@@ -135,6 +135,13 @@ export function ProductArtwork({
   const [imgFailed, setImgFailed] = useState(false);
   const palette = THEME_PALETTES[artworkTheme] || THEME_PALETTES.emperor;
 
+  // Resolve artwork paths saved by the admin/seed catalog through Vite's
+  // production asset manifest. Keep remote and public URLs unchanged.
+  const sourceAssetPath = artworkUrl?.replace(/^\\/?src\\/assets\\/images\\//, '../assets/images/');
+  const resolvedArtworkUrl = artworkUrl
+    ? bundledArtwork[sourceAssetPath || ''] || artworkUrl
+    : undefined;
+
   if (artworkUrl && !imgFailed) {
     return (
       <div
