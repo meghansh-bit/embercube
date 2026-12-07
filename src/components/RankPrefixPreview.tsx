@@ -4,11 +4,13 @@
  */
 
 import React from 'react';
+import type { PrefixColorPalette } from '../types/store';
 
 interface RankPrefixPreviewProps {
   rankName: string;
   prefixTextureUrl?: string;
   prefixTagText?: string;
+  prefixColors?: PrefixColorPalette;
   size?: 'sm' | 'md' | 'lg';
   samplePlayer?: string;
 }
