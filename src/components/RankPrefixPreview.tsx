@@ -17,6 +17,7 @@ interface RankPrefixPreviewProps {
 
 const OFFICIAL_PREFIX_TEXTURES: Record<string, string> = {
   TITAN: '/assets/rank-prefixes/titan.svg',
+  BOLT: '/assets/rank-prefixes/bolt.svg',
   PRIMAL: '/assets/rank-prefixes/primal.svg',
   CHAMPION: '/assets/rank-prefixes/champion.svg',
 };
@@ -32,8 +33,7 @@ export function RankPrefixPreview({
   const officialTexture =
     OFFICIAL_PREFIX_TEXTURES[tagLabel] ||
     OFFICIAL_PREFIX_TEXTURES[rankName.trim().toUpperCase()];
-  // Elite is intentionally text-only until its real texture is supplied; don't reuse a fake badge.
-  const textureUrl = officialTexture || (tagLabel === 'ELITE' ? undefined : prefixTextureUrl);
+  const textureUrl = officialTexture || prefixTextureUrl;
   const height = size === 'lg' ? 22 : size === 'sm' ? 16 : 20;
 
   return (
