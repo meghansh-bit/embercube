@@ -718,7 +718,9 @@ async function startServer() {
 
     const orderMatch = db.orders.some((o) => {
       if (o.couponCode !== code) return false;
-      if (o.paymentStatus === 'failed' || o.paymentStatus === 'refunded') return false;
+      // A coupon is redeemed only after payment is verified as paid.
+      // Pending / awaiting-verification orders must not consume the customer's offer.
+      if (o.paymentStatus !== 'paid') return false;
       if (cleanUid && o.userId && o.userId === cleanUid) return true;
       if (cleanEmail && o.email.toLowerCase() === cleanEmail) return true;
       if (cleanMc && o.minecraftUsername.toLowerCase() === cleanMc) return true;
@@ -729,12 +731,9 @@ async function startServer() {
     return db.couponRedemptions.some((r) => {
       if (r.code !== code) return false;
       const linkedOrder = db.orders.find((o) => o.id === r.orderId);
-      if (
-        linkedOrder &&
-        (linkedOrder.paymentStatus === 'failed' || linkedOrder.paymentStatus === 'refunded')
-      ) {
-        return false;
-      }
+      // Redemption records are created when an order is placed, but only a
+      // successfully paid order should make the coupon unavailable.
+      if (!linkedOrder || linkedOrder.paymentStatus !== 'paid') return false;
       if (cleanUid && r.userId && r.userId === cleanUid) return true;
       if (cleanEmail && r.email.toLowerCase() === cleanEmail) return true;
       if (cleanMc && r.minecraftUsername.toLowerCase() === cleanMc) return true;
