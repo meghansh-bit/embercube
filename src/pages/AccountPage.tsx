@@ -353,58 +353,6 @@ export function AccountPage() {
               <span>Continue with Google</span>
             </button>
 
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={async () => {
-                const gametags = ['XboxSteve_99', 'GamerPro_MC', 'BedrockApex', 'CraftMaster_X'];
-                const randomGt = gametags[Math.floor(Math.random() * gametags.length)];
-                setSubmitting(true);
-                try {
-                  const res = await fetch('/api/auth/register', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                      email: `${randomGt.toLowerCase()}@xbox.live`,
-                      password: 'xboxpassword123',
-                      minecraftUsername: randomGt,
-                      platform: 'Bedrock',
-                    }),
-                  });
-                  const data = await res.json();
-                  if (res.ok) {
-                    setCustomerSession(data.token, data.user);
-                    pushToast(`Authenticated with Xbox Live as ${randomGt}!`, 'success');
-                  } else {
-                    const loginRes = await fetch('/api/auth/login', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({
-                        email: `${randomGt.toLowerCase()}@xbox.live`,
-                        password: 'xboxpassword123',
-                      }),
-                    });
-                    const loginData = await loginRes.json();
-                    if (loginRes.ok) {
-                      setCustomerSession(loginData.token, loginData.user);
-                      pushToast(`Welcome back, Xbox player ${randomGt}!`, 'success');
-                    } else {
-                      setAuthError('Xbox authentication failed.');
-                    }
-                  }
-                } catch {
-                  setAuthError('Xbox authentication network error.');
-                } finally {
-                  setSubmitting(false);
-                }
-              }}
-              className="w-full py-3 rounded-xl bg-[#107C10] hover:bg-[#0E6E0E] text-white font-bold text-sm transition-all shadow-[0_4px_16px_rgba(16,124,16,0.35)] flex items-center justify-center gap-2.5 cursor-pointer"
-            >
-              <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                <path d="M11.5 2H2v9.5h9.5V2zm10.5 0h-9.5v9.5H22V2zM11.5 12.5H2V22h9.5v-9.5zm10.5 0h-9.5V22H22v-9.5z" />
-              </svg>
-              <span>Sign in with Xbox / Microsoft Minecraft</span>
-            </button>
           </form>
         </div>
       </div>
