@@ -1,5 +1,5 @@
-import { getApps, initializeApp } from 'firebase-admin/app';
-import { cert, getAuth } from 'firebase-admin/auth';
+import { cert, getApps, initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 type FirebaseServiceAccountEnv = {
