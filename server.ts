@@ -50,6 +50,8 @@ import {
   loadDatabase,
   mutateDatabase,
   UPLOADS_DIR,
+  initializeDatabase,
+  refreshDatabase,
 } from './server/db.ts';
 import {
   getAllRecentLogins,
@@ -104,10 +106,22 @@ function detectImageType(buffer: Buffer): { ext: string; mime: string } | null {
   return null;
 }
 
-async function startServer() {
+export async function createApp() {
   const app = express();
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '4mb' }));
+
+  // Hydrate the persistent store before every serverless API request.
+  app.use(async (_req, res, next) => {
+    try {
+      await initializeDatabase();
+      await refreshDatabase();
+      next();
+    } catch (error) {
+      console.error('EmberCube database initialization failed:', error);
+      res.status(503).json({ error: 'Store database is temporarily unavailable. Please try again shortly.' });
+    }
+  });
 
   // Public SEO routes
   app.get('/robots.txt', (_req, res) => {
@@ -2346,7 +2360,7 @@ async function startServer() {
     res.json({ settings: updated });
   });
 
-  // Vite Dev Middleware or Static Production Build
+  // Vite middleware is local-only; Vercel serves the frontend and /api/* separately.
   const isProd = process.env.NODE_ENV === 'production';
   if (!isProd) {
     const vite = await createViteServer({
@@ -2354,7 +2368,7 @@ async function startServer() {
       appType: 'spa',
     });
     app.use(vite.middlewares);
-  } else {
+  } else if (!process.env.VERCEL) {
     const distDir = path.resolve(process.cwd(), 'dist');
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
@@ -2362,12 +2376,18 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`EmberCube Store server listening on http://localhost:${PORT}`);
-  });
+  return app;
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start EmberCube server:', err);
-  process.exit(1);
-});
+if (!process.env.VERCEL) {
+  createApp()
+    .then((app) => {
+      app.listen(PORT, '0.0.0.0', () => {
+        console.log(`EmberCube Store server listening on http://localhost:${PORT}`);
+      });
+    })
+    .catch((err) => {
+      console.error('Failed to start EmberCube server:', err);
+      process.exit(1);
+    });
+}
