@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { signInWithPopup } from 'firebase/auth';
+import { auth, googleAuthProvider } from '../lib/firebase';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -52,6 +54,7 @@ export function CheckoutPage() {
     removeCoupon,
     customerToken,
     customerProfile,
+    setCustomerSession,
     settings,
     navigate,
     pushToast,
@@ -118,6 +121,45 @@ export function CheckoutPage() {
 
   const isManualUpi = paymentMethod === 'Manual UPI QR';
   const hasAnyPaymentMethod = settings.upiEnabled || settings.paymentProviderConfigured;
+
+  const [googleSigningIn, setGoogleSigningIn] = useState(false);
+  const [googleAuthError, setGoogleAuthError] = useState('');
+
+  const handleGoogleCheckoutSignIn = async () => {
+    setGoogleAuthError('');
+    setGoogleSigningIn(true);
+    try {
+      const credential = await signInWithPopup(auth, googleAuthProvider);
+      const idToken = await credential.user.getIdToken();
+      const response = await fetch('/api/auth/firebase', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify({ platform }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setGoogleAuthError(data.error || 'Google sign-in failed. Please try again.');
+        return;
+      }
+      setCustomerSession(idToken, data.user);
+      if (data.user.email) setEmail(data.user.email);
+      if (data.user.minecraftUsername) setMinecraftUsername(data.user.minecraftUsername);
+      pushToast('Google account connected. You can now complete checkout.', 'success');
+    } catch (error: unknown) {
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { code?: unknown }).code)
+          : '';
+      if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+        setGoogleAuthError('Google sign-in could not be completed. Please try again.');
+      }
+    } finally {
+      setGoogleSigningIn(false);
+    }
+  };
 
   const handleCopyUpiId = async () => {
     if (!settings.upiId) return;
@@ -187,6 +229,11 @@ export function CheckoutPage() {
   const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
+
+    if (!customerToken || !customerProfile) {
+      setFormError('Please sign in with Google before submitting your payment.');
+      return;
+    }
 
     const mcCheck = validateMinecraftUsername(minecraftUsername, platform);
     if (!mcCheck.valid) {
@@ -532,6 +579,40 @@ export function CheckoutPage() {
             onSubmit={handleCheckoutSubmit}
             className="lg:col-span-7 rounded-2xl bg-[#111519] border border-white/10 p-6 sm:p-8 space-y-6"
           >
+            <section className="rounded-xl border border-[#F0A52B]/25 bg-[#0B0D0F] p-4 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-sm font-bold text-white">Sign in to continue</h2>
+                  <p className="text-xs text-[#A5ADB5] mt-1">
+                    A Google account is required to place an order and track its support ticket.
+                  </p>
+                </div>
+                {customerToken && customerProfile ? (
+                  <span className="shrink-0 inline-flex items-center gap-1.5 text-xs text-[#45C878]">
+                    <CheckCircle2 className="w-4 h-4" /> Signed in
+                  </span>
+                ) : null}
+              </div>
+              {customerToken && customerProfile ? (
+                <p className="text-xs text-[#A5ADB5]">Signed in as <span className="text-white font-semibold">{customerProfile.email}</span></p>
+              ) : (
+                <button
+                  type="button"
+                  disabled={googleSigningIn}
+                  onClick={() => void handleGoogleCheckoutSignIn()}
+                  className="w-full py-3 rounded-xl bg-white hover:bg-[#F3F4F6] disabled:opacity-60 text-[#0B0D0F] font-bold text-sm transition-all flex items-center justify-center gap-2.5 cursor-pointer"
+                >
+                  <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                  </svg>
+                  <span>{googleSigningIn ? 'Connecting Google...' : 'Continue with Google'}</span>
+                </button>
+              )}
+              {googleAuthError && <p className="text-xs text-[#EF5350]">{googleAuthError}</p>}
+            </section>
             <div className="space-y-4">
               <h2 className="font-display text-lg font-bold text-white">
                 1. Player Delivery Details
@@ -810,10 +891,12 @@ export function CheckoutPage() {
 
             <button
               type="submit"
-              disabled={submitting || uploadingScreenshot || !hasAnyPaymentMethod}
+              disabled={submitting || uploadingScreenshot || !hasAnyPaymentMethod || !customerToken}
               className="w-full py-3.5 px-6 rounded-xl bg-[#F0A52B] hover:bg-[#FFCA66] disabled:opacity-50 text-[#0B0D0F] font-bold text-sm transition-colors cursor-pointer"
             >
-              {submitting
+              {!customerToken
+                ? 'Sign in with Google to continue'
+                : submitting
                 ? 'Submitting Order...'
                 : isManualUpi
                 ? `Submit UPI Payment for Verification · ${formatINR(cartTotals.finalTotal)}`
