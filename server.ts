@@ -1945,6 +1945,41 @@ async function startServer() {
           });
         }
 
+        // Automatically open one support ticket after payment is verified.
+        // Link it to the customer's EmberCube account so it appears in their account page.
+        if (order.userId && !order.supportTicketId) {
+          const ticketUser = db.users.find((user) => user.id === order.userId);
+          if (ticketUser) {
+            const ticketId = `TKT-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+            const ticketNow = new Date().toISOString();
+            const ticket: SupportTicket = {
+              id: ticketId,
+              userId: ticketUser.id,
+              customerEmail: ticketUser.email || order.email,
+              minecraftUsername: ticketUser.minecraftUsername || order.minecraftUsername,
+              category: delivery.allSucceeded ? 'Purchase Support' : 'Rank Not Received',
+              subject: `Payment confirmed — Order ${order.id}`,
+              status: 'Open',
+              unreadByAdmin: true,
+              unreadByCustomer: false,
+              createdAt: ticketNow,
+              updatedAt: ticketNow,
+              messages: [{
+                id: `msg_${crypto.randomUUID()}`,
+                ticketId,
+                senderRole: 'admin',
+                senderName: 'EmberCube System',
+                body: delivery.allSucceeded
+                  ? `Your payment of ₹${order.totalAmount} has been verified for order ${order.id}. Your order is marked as delivered. This ticket was created automatically so you can contact support if anything is missing.`
+                  : `Your payment of ₹${order.totalAmount} has been verified for order ${order.id}, but item delivery needs staff attention. Our team has been notified and will follow up here.`,
+                createdAt: ticketNow,
+              }],
+            };
+            db.tickets.unshift(ticket);
+            order.supportTicketId = ticketId;
+          }
+        }
+
         // Notify customer
         const notification: CustomerNotification = {
           id: `notif_${crypto.randomUUID()}`,
