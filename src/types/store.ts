@@ -161,6 +161,7 @@ export interface Order {
   deliveryNote?: string;
   deliveryLog?: DeliveryCommandRecord[];
   customerNotifiedAt?: string;
+  supportTicketId?: string;
   createdAt: string;
   updatedAt: string;
 }
