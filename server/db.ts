@@ -1,5 +1,3 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import type {
   BundleOffer,
   CategoryInfo,
@@ -13,12 +11,8 @@ import type {
   SupportTicket,
   UpiAuditLog,
 } from '../src/types/store.ts';
-import {
-  DEFAULT_BUNDLES,
-  DEFAULT_CATEGORIES,
-  DEFAULT_PRODUCTS,
-  DEFAULT_SITE_SETTINGS,
-} from './seed.ts';
+import { DEFAULT_BUNDLES, DEFAULT_CATEGORIES, DEFAULT_PRODUCTS, DEFAULT_SITE_SETTINGS } from './seed.ts';
+import { pool } from '../src/db/index.ts';
 
 export interface StoredUserRecord {
   id: string;
@@ -29,13 +23,11 @@ export interface StoredUserRecord {
   role: 'customer' | 'admin';
   createdAt: string;
 }
-
 export interface StoredAdminCredential {
   email: string;
   passwordHash: string;
   claimedAt: string;
 }
-
 export interface StoredPaymentLog {
   id: string;
   orderId: string;
@@ -48,7 +40,6 @@ export interface StoredPaymentLog {
   createdAt: string;
   note?: string;
 }
-
 export interface DatabaseSchema {
   settings: SiteSettings;
   categories: CategoryInfo[];
@@ -65,14 +56,7 @@ export interface DatabaseSchema {
   couponRedemptions: CouponRedemptionRecord[];
 }
 
-const DATA_DIR = path.resolve(process.cwd(), '.data');
-const DB_FILE = path.join(DATA_DIR, 'embercube.db.json');
-export const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
-
-function ensureDirectories(): void {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-}
+export const UPLOADS_DIR = '/tmp/embercube-uploads';
 
 function createInitialState(): DatabaseSchema {
   return {
@@ -92,131 +76,110 @@ function createInitialState(): DatabaseSchema {
   };
 }
 
-let writeQueue: Promise<void> = Promise.resolve();
 let cachedDb: DatabaseSchema | null = null;
+let initialization: Promise<void> | null = null;
+
+function normalizeState(value: Partial<DatabaseSchema> | null | undefined): DatabaseSchema {
+  const initial = createInitialState();
+  const parsed = value || {};
+  const upiEnabled =
+    typeof parsed.settings?.upiEnabled === 'boolean'
+      ? parsed.settings.upiEnabled
+      : initial.settings.upiEnabled;
+  const products = Array.isArray(parsed.products) ? parsed.products : initial.products;
+  return {
+    settings: {
+      ...initial.settings,
+      ...(parsed.settings || {}),
+      upiEnabled,
+      upiId: parsed.settings?.upiId ?? initial.settings.upiId,
+      upiAccountName: parsed.settings?.upiAccountName ?? initial.settings.upiAccountName,
+      supportedPaymentMethods: buildSupportedPaymentMethods(upiEnabled),
+    },
+    categories: DEFAULT_CATEGORIES,
+    products: products.map((product) => {
+      const seed = initial.products.find((item) => item.id === product.id);
+      return { ...product, artworkUrl: product.artworkUrl || seed?.artworkUrl };
+    }),
+    bundles: Array.isArray(parsed.bundles) ? parsed.bundles : initial.bundles,
+    users: Array.isArray(parsed.users) ? parsed.users : [],
+    adminCredential: parsed.adminCredential || null,
+    orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+    invoices: Array.isArray(parsed.invoices) ? parsed.invoices : [],
+    payments: Array.isArray(parsed.payments) ? parsed.payments : [],
+    tickets: Array.isArray(parsed.tickets) ? parsed.tickets : [],
+    upiAuditLogs: Array.isArray(parsed.upiAuditLogs) ? parsed.upiAuditLogs : [],
+    notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
+    couponRedemptions: Array.isArray(parsed.couponRedemptions) ? parsed.couponRedemptions : [],
+  };
+}
 
 export function buildSupportedPaymentMethods(upiEnabled: boolean): string[] {
   const methods: string[] = [];
-  if (upiEnabled) {
-    methods.push('Manual UPI QR');
-  }
-  if (process.env.PAYNOW_MERCHANT_ID && process.env.PAYNOW_API_KEY) {
-    methods.push('PayNow', 'UPI');
-  }
+  if (upiEnabled) methods.push('Manual UPI QR');
+  if (process.env.PAYNOW_MERCHANT_ID && process.env.PAYNOW_API_KEY) methods.push('PayNow', 'UPI');
   return methods;
 }
 
-export function loadDatabase(): DatabaseSchema {
-  if (cachedDb) return cachedDb;
-  ensureDirectories();
+async function readState(): Promise<DatabaseSchema> {
+  const result = await pool.query<{ state: Partial<DatabaseSchema> }>(
+    'select state from public.embercube_state where id = 1'
+  );
+  if (result.rows[0]) return normalizeState(result.rows[0].state);
+  const initial = createInitialState();
+  await pool.query(
+    'insert into public.embercube_state (id, state) values (1, $1::jsonb) on conflict (id) do nothing',
+    [JSON.stringify(initial)]
+  );
+  const inserted = await pool.query<{ state: Partial<DatabaseSchema> }>(
+    'select state from public.embercube_state where id = 1'
+  );
+  return normalizeState(inserted.rows[0]?.state);
+}
 
-  if (!fs.existsSync(DB_FILE)) {
-    const initial = createInitialState();
-    fs.writeFileSync(DB_FILE, JSON.stringify(initial, null, 2), 'utf8');
-    cachedDb = initial;
-    return cachedDb;
-  }
-
-  try {
-    const raw = fs.readFileSync(DB_FILE, 'utf8');
-    const parsed = JSON.parse(raw) as Partial<DatabaseSchema>;
-    const initial = createInitialState();
-
-    const upiEnabled =
-      typeof parsed.settings?.upiEnabled === 'boolean'
-        ? parsed.settings.upiEnabled
-        : initial.settings.upiEnabled;
-
-    const defaultArtworkById = new Map(
-      initial.products.map((p) => [p.id, p.artworkUrl] as const)
-    );
-    const loadedProducts = (Array.isArray(parsed.products) ? parsed.products : initial.products).map((p) => {
-      const seedArt = defaultArtworkById.get(p.id);
-      const isLegacyAllRealms =
-        Array.isArray(p.gamemodesSupported) &&
-        p.gamemodesSupported.length === 3 &&
-        p.gamemodesSupported.includes('Survival') &&
-        p.gamemodesSupported.includes('Skyblock');
-      return {
-        ...p,
-        artworkUrl: !p.artworkUrl && seedArt ? seedArt : p.artworkUrl,
-        gamemodesSupported: isLegacyAllRealms ? ['Lifesteal'] : p.gamemodesSupported,
-      };
+export async function initializeDatabase(): Promise<void> {
+  if (!initialization) {
+    initialization = readState().then((state) => {
+      cachedDb = state;
+    }).catch((error) => {
+      initialization = null;
+      throw error;
     });
-
-    const loadedGamemodes = Array.isArray(parsed.settings?.availableGamemodes)
-      ? parsed.settings.availableGamemodes
-      : initial.settings.availableGamemodes;
-    const normalizedGamemodes =
-      loadedGamemodes.length === 3 &&
-      loadedGamemodes.includes('Survival') &&
-      loadedGamemodes.includes('Skyblock')
-        ? ['Lifesteal']
-        : loadedGamemodes;
-
-    cachedDb = {
-      settings: {
-        ...initial.settings,
-        ...(parsed.settings || {}),
-        availableGamemodes: normalizedGamemodes,
-        discordUrl:
-          !parsed.settings?.discordUrl ||
-          parsed.settings.discordUrl === 'https://discord.gg/embercube'
-            ? initial.settings.discordUrl
-            : parsed.settings.discordUrl,
-        upiEnabled,
-        upiId: parsed.settings?.upiId ?? initial.settings.upiId,
-        upiAccountName: parsed.settings?.upiAccountName ?? initial.settings.upiAccountName,
-        upiQrUrl:
-          !parsed.settings?.upiQrUrl ||
-          parsed.settings.upiQrUrl === '/assets/aistudio/IMG-20260803-WA0003_04271607.jpg'
-            ? initial.settings.upiQrUrl
-            : parsed.settings.upiQrUrl,
-        upiInstructions: parsed.settings?.upiInstructions ?? initial.settings.upiInstructions,
-        paymentProviderName: process.env.PAYMENT_PROVIDER || parsed.settings?.paymentProviderName || 'PayNow',
-        paymentProviderConfigured: Boolean(
-          process.env.PAYNOW_MERCHANT_ID && process.env.PAYNOW_API_KEY
-        ),
-        supportedPaymentMethods: buildSupportedPaymentMethods(upiEnabled),
-      },
-      categories: DEFAULT_CATEGORIES, // Strictly enforce ONLY Ranks & Crate Keys
-      products: loadedProducts,
-      bundles: Array.isArray(parsed.bundles) ? parsed.bundles : initial.bundles,
-      users: Array.isArray(parsed.users) ? parsed.users : [],
-      adminCredential: parsed.adminCredential || null,
-      orders: Array.isArray(parsed.orders) ? parsed.orders : [],
-      invoices: Array.isArray(parsed.invoices) ? parsed.invoices : [],
-      payments: Array.isArray(parsed.payments) ? parsed.payments : [],
-      tickets: Array.isArray(parsed.tickets) ? parsed.tickets : [],
-      upiAuditLogs: Array.isArray(parsed.upiAuditLogs) ? parsed.upiAuditLogs : [],
-      notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
-      couponRedemptions: Array.isArray(parsed.couponRedemptions) ? parsed.couponRedemptions : [],
-    };
-    return cachedDb;
-  } catch {
-    const fallback = createInitialState();
-    cachedDb = fallback;
-    return cachedDb;
   }
+  await initialization;
+}
+
+export async function refreshDatabase(): Promise<void> {
+  cachedDb = await readState();
+}
+
+export function loadDatabase(): DatabaseSchema {
+  if (!cachedDb) throw new Error('Database has not been initialized for this request.');
+  return cachedDb;
 }
 
 export async function mutateDatabase<T>(
   mutator: (db: DatabaseSchema) => T | Promise<T>
 ): Promise<T> {
-  const result = writeQueue.then(async () => {
-    const db = loadDatabase();
-    const out = await mutator(db);
-    ensureDirectories();
-    const tmpPath = `${DB_FILE}.${process.pid}.${Date.now()}.tmp`;
-    fs.writeFileSync(tmpPath, JSON.stringify(db, null, 2), 'utf8');
-    fs.renameSync(tmpPath, DB_FILE);
-    return out;
-  });
-
-  writeQueue = result.then(
-    () => undefined,
-    () => undefined
-  );
-
-  return result;
+  const client = await pool.connect();
+  try {
+    await client.query('begin');
+    const locked = await client.query<{ state: Partial<DatabaseSchema> }>(
+      'select state from public.embercube_state where id = 1 for update'
+    );
+    const state = normalizeState(locked.rows[0]?.state);
+    const output = await mutator(state);
+    await client.query(
+      'update public.embercube_state set state = $1::jsonb, updated_at = now() where id = 1',
+      [JSON.stringify(state)]
+    );
+    await client.query('commit');
+    cachedDb = state;
+    return output;
+  } catch (error) {
+    await client.query('rollback');
+    throw error;
+  } finally {
+    client.release();
+  }
 }
