@@ -7,32 +7,39 @@ const FIVE_MINUTES_MS = 5 * 60 * 1000;
 const INITIAL_DELAY_MS = 3000;
 
 export function CouponPromoPopup() {
-  const { appliedCoupon, applyCoupon, cart, navigate, pushToast, setCartOpen } = useStore();
+  const { appliedCoupon, applyCoupon, cart, customerOrders, navigate, pushToast, setCartOpen } = useStore();
   const prefersReduced = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [applying, setApplying] = useState(false);
   const [errorText, setErrorText] = useState('');
 
+  const hasPaidWithCoupon = customerOrders.some(
+    (order) => order.couponCode === 'EMBER20' && order.paymentStatus === 'paid'
+  );
+
   useEffect(() => {
+    // Applying a coupon or placing an unpaid order does not count as redemption.
+    // Hide the promo only after the customer's coupon order is marked paid.
+    if (hasPaidWithCoupon || appliedCoupon === 'EMBER20') {
+      setOpen(false);
+      return;
+    }
+
     const initialTimer = window.setTimeout(() => {
-      if (appliedCoupon !== 'EMBER20') {
-        setOpen(true);
-      }
+      setOpen(true);
     }, INITIAL_DELAY_MS);
 
     const intervalTimer = window.setInterval(() => {
-      if (appliedCoupon !== 'EMBER20') {
-        setErrorText('');
-        setOpen(true);
-      }
+      setErrorText('');
+      setOpen(true);
     }, FIVE_MINUTES_MS);
 
     return () => {
       window.clearTimeout(initialTimer);
       window.clearInterval(intervalTimer);
     };
-  }, [appliedCoupon]);
+  }, [appliedCoupon, hasPaidWithCoupon]);
 
   const handleCopy = async () => {
     try {
@@ -87,7 +94,7 @@ export function CouponPromoPopup() {
             exit={prefersReduced ? undefined : { opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-md rounded-2xl bg-[#111519] border border-[#F0A52B]/45 shadow-[0_0_50px_rgba(240,165,43,0.25)] overflow-hidden"
+            className="relative w-full max-w-[340px] rounded-xl bg-[#111519] border border-[#F0A52B]/45 shadow-[0_0_50px_rgba(240,165,43,0.25)] overflow-hidden"
           >
             <div className="h-1.5 w-full bg-gradient-to-r from-[#E85D04] via-[#F0A52B] to-[#FFCA66]" />
 
@@ -100,9 +107,9 @@ export function CouponPromoPopup() {
               <X className="w-4 h-4" />
             </button>
 
-            <div className="p-6 sm:p-7 space-y-5 text-center">
-              <div className="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-[#F0A52B]/25 to-[#E85D04]/20 border border-[#F0A52B]/40 flex items-center justify-center shadow-[0_0_24px_rgba(240,165,43,0.25)]">
-                <Flame className="w-7 h-7 text-[#FFCA66]" />
+            <div className="p-4 sm:p-5 space-y-3.5 text-center">
+              <div className="mx-auto w-10 h-10 rounded-xl bg-gradient-to-br from-[#F0A52B]/25 to-[#E85D04]/20 border border-[#F0A52B]/40 flex items-center justify-center shadow-[0_0_24px_rgba(240,165,43,0.25)]">
+                <Flame className="w-5 h-5 text-[#FFCA66]" />
               </div>
 
               <div className="space-y-1.5">
@@ -112,19 +119,19 @@ export function CouponPromoPopup() {
                 </p>
                 <h2
                   id="ember20-popup-title"
-                  className="font-display text-2xl sm:text-3xl font-extrabold text-white"
+                  className="font-display text-xl sm:text-2xl font-extrabold text-white"
                 >
                   Flat <span className="text-[#FFCA66]">20% OFF</span> Any Product
                 </h2>
                 <p className="text-xs sm:text-sm text-[#A5ADB5] leading-relaxed">
-                  Use coupon code <strong className="text-white">EMBER20</strong> at checkout on any Rank, Crate Key, or Bundle. Valid for one-time redemption per player.
+                  Use coupon code <strong className="text-white">EMBER20</strong> at checkout on any Rank, Crate Key, or Bundle. One-time offer per player after successful payment.
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#0B0D0F] border border-dashed border-[#F0A52B]/50 flex items-center justify-between gap-3">
+              <div className="p-2.5 rounded-lg bg-[#0B0D0F] border border-dashed border-[#F0A52B]/50 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <Tag className="w-4 h-4 text-[#F0A52B] shrink-0" />
-                  <span className="font-mono text-lg font-black tracking-widest text-[#FFCA66] select-all">
+                  <span className="font-mono text-base font-black tracking-widest text-[#FFCA66] select-all">
                     EMBER20
                   </span>
                 </div>
@@ -158,14 +165,14 @@ export function CouponPromoPopup() {
                   type="button"
                   disabled={applying}
                   onClick={() => void handleApply()}
-                  className="flex-1 py-3 px-5 rounded-xl bg-gradient-to-r from-[#F0A52B] to-[#FFCA66] hover:from-[#FFCA66] hover:to-[#F0A52B] disabled:opacity-60 text-[#0B0D0F] font-extrabold text-sm shadow-[0_4px_18px_rgba(240,165,43,0.35)] cursor-pointer"
+                  className="flex-1 py-2.5 px-4 rounded-lg bg-gradient-to-r from-[#F0A52B] to-[#FFCA66] hover:from-[#FFCA66] hover:to-[#F0A52B] disabled:opacity-60 text-[#0B0D0F] font-extrabold text-sm shadow-[0_4px_18px_rgba(240,165,43,0.35)] cursor-pointer"
                 >
                   {applying ? 'Applying...' : 'Apply EMBER20 (20% OFF)'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="py-3 px-4 rounded-xl bg-[#151A1F] hover:bg-[#1E252D] border border-white/10 text-xs font-semibold text-[#A5ADB5] hover:text-white cursor-pointer"
+                  className="py-2.5 px-3 rounded-lg bg-[#151A1F] hover:bg-[#1E252D] border border-white/10 text-xs font-semibold text-[#A5ADB5] hover:text-white cursor-pointer"
                 >
                   Later
                 </button>
