@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { LifeBuoy } from 'lucide-react';
+import { Feather } from 'lucide-react';
 import type { DurationOption, Product } from './types/store';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { Navbar } from './components/Navbar';
@@ -138,15 +138,15 @@ function EmberCubeRouter() {
       <ToastContainer />
       <CouponPromoPopup />
 
-      {/* Rectangular Glowing Support Button in bottom right */}
+      {/* Compact feather support shortcut */}
       <button
         type="button"
         onClick={() => navigate('/support')}
-        className="fixed bottom-6 right-6 z-50 inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-gradient-to-r from-[#F0A52B] to-[#FFCA66] hover:from-[#FFCA66] hover:to-[#F0A52B] text-[#0B0D0F] font-black text-sm shadow-[0_4px_25px_rgba(240,165,43,0.6)] border border-white/20 transition-all transform hover:scale-105 cursor-pointer no-print"
-        aria-label="Support Center"
+        className="fixed bottom-6 right-6 z-50 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-[#FFCA66] to-[#F0A52B] text-[#0B0D0F] shadow-[0_4px_20px_rgba(240,165,43,0.38)] border border-white/20 transition-all hover:scale-105 hover:shadow-[0_6px_24px_rgba(240,165,43,0.5)] cursor-pointer no-print"
+        aria-label="Open Support Center"
+        title="Support Center"
       >
-        <LifeBuoy className="w-4 h-4 text-[#0B0D0F]" />
-        <span>SUPPORT</span>
+        <Feather className="h-5 w-5 text-[#0B0D0F]" strokeWidth={2.1} />
       </button>
     </div>
   );
