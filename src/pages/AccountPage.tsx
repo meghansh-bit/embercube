@@ -23,11 +23,6 @@ import { useStore } from '../context/StoreContext';
 import { formatINR } from '../utils/storeLogic';
 import { InvoiceModal } from '../components/InvoiceModal';
 
-function formatAuthProvider(provider?: string): string {
-  if (provider === 'xbox') return 'Xbox Live';
-  return 'Email';
-}
-
 export function AccountPage() {
   const {
     customerToken,
@@ -226,23 +221,6 @@ export function AccountPage() {
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </button>
               </form>
-
-              <div className="flex items-center gap-3">
-                <div className="h-px flex-1 bg-white/10" />
-                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#69737D]">or continue with</span>
-                <div className="h-px flex-1 bg-white/10" />
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setAuthNotice('Google sign-in will be enabled when its authentication provider is configured.')}
-                className="flex w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-[#171C21] py-3 text-sm font-semibold text-white transition-all hover:border-[#F0A52B]/45 hover:bg-[#1D242A] cursor-pointer"
-              >
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[13px] font-extrabold leading-none">
-                  <span className="bg-gradient-to-br from-[#4285F4] via-[#34A853] to-[#EA4335] bg-clip-text text-transparent">G</span>
-                </span>
-                Continue with Google
-              </button>
 
               <p className="text-center text-[11px] leading-5 text-[#77818B]">
                 Use your existing in-game login details. EmberCube will never ask you to share them in chat.
