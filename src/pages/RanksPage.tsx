@@ -17,10 +17,9 @@ interface RanksPageProps {
 
 export function RanksPage({ onSelectProduct }: RanksPageProps) {
   const { products, settings } = useStore();
-  const [duration, setDuration] = useState<DurationOption>('Lifetime');
-  const availableModes =
-    settings.availableGamemodes.length > 0 ? settings.availableGamemodes : ['Lifesteal'];
-  const [gamemode, setGamemode] = useState<string>(availableModes[0] || 'Lifesteal');
+  const duration: DurationOption = 'Lifetime';
+  const availableModes = ['Survival'];
+  const gamemode = 'Survival';
 
   const filteredRanks = filterRankProducts(products, { duration, gamemode });
 
@@ -36,36 +35,18 @@ export function RanksPage({ onSelectProduct }: RanksPageProps) {
         {/* 3. Compact Premium Interactive Filters */}
         <div className="rounded-2xl bg-[#111519]/95 border border-white/12 p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3.5 shadow-[0_12px_32px_rgba(0,0,0,0.35)]">
           <div className="flex flex-wrap items-center gap-3 sm:gap-5">
-            {/* Duration Segmented Control */}
+            {/* Season-long Lifetime rank access */}
             <div className="flex items-center gap-2.5">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A5ADB5] uppercase tracking-wider">
                 <Clock className="w-3.5 h-3.5 text-[#F0A52B]" />
-                <span>Duration</span>
+                <span>Rank Access</span>
               </span>
-              <div className="inline-flex p-1 rounded-xl bg-[#0B0D0F] border border-white/10">
-                {(['Lifetime', '30 Days'] as DurationOption[]).map((dur) => {
-                  const active = duration === dur;
-                  return (
-                    <button
-                      key={dur}
-                      type="button"
-                      onClick={() => setDuration(dur)}
-                      className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer min-h-[34px] ${
-                        active
-                          ? 'bg-gradient-to-b from-[#FFCA66] to-[#F0A52B] text-[#0B0D0F] shadow-[0_2px_10px_rgba(240,165,43,0.3)]'
-                          : 'text-[#A5ADB5] hover:text-white'
-                      }`}
-                    >
-                      {dur}
-                    </button>
-                  );
-                })}
-              </div>
+              <span className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-b from-[#FFCA66] to-[#F0A52B] text-[#0B0D0F]">Lifetime · Whole Season</span>
             </div>
 
             <span className="hidden sm:inline-block h-5 w-px bg-white/10" aria-hidden="true" />
 
-            {/* Gamemode Segmented Control (Lifesteal) */}
+            {/* Gamemode Segmented Control (Survival) */}
             <div className="flex items-center gap-2.5">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A5ADB5] uppercase tracking-wider">
                 <Swords className="w-3.5 h-3.5 text-[#F0A52B]" />
@@ -102,10 +83,10 @@ export function RanksPage({ onSelectProduct }: RanksPageProps) {
         {filteredRanks.length === 0 ? (
           <div className="rounded-2xl bg-[#111519] border border-white/10 p-12 text-center space-y-3">
             <p className="font-display text-lg font-bold text-white">
-              No ranks match {duration} on {gamemode}
+              No ranks match Lifetime on {gamemode}
             </p>
             <p className="text-sm text-[#A5ADB5]">
-              Try switching duration or selecting another gamemode filter.
+              Please check back when Survival ranks are available.
             </p>
           </div>
         ) : (
