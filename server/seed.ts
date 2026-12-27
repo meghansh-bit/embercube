@@ -16,7 +16,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   discordUrl: 'https://discord.gg/a2uQ2fQeZd',
   youtubeUrl: 'https://youtube.com/@embercube',
   twitterUrl: 'https://x.com/embercubemc',
-  availableGamemodes: ['Lifesteal'],
+  availableGamemodes: ['Survival'],
   featuredProductIds: ['rank-elite', 'rank-champion', 'rank-titan', 'rank-primal'],
   paymentProviderName: process.env.PAYMENT_PROVIDER || 'PayNow',
   paymentProviderConfigured: Boolean(
@@ -42,7 +42,7 @@ export const DEFAULT_CATEGORIES: CategoryInfo[] = [
     name: 'Ranks',
     slug: 'ranks',
     description:
-      'Permanent and 30-day server ranks with custom pixel-art chat prefixes, expanded homes, kits, and priority queue access.',
+      'Season-long lifetime server ranks with custom pixel-art chat prefixes, expanded homes, kits, and priority queue access.',
     artworkUrl: '/src/assets/images/category_ranks_artwork_1796544505050.jpg',
   },
   {
@@ -75,7 +75,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     },
     priceLifetime: 149,
     durationsSupported: ['Lifetime'],
-    gamemodesSupported: ['Lifesteal'],
+    gamemodesSupported: ['Survival'],
     perks: [
       'Custom [BOLT] pixel-art chat & tab prefix',
       '8 /sethome locations + instant /tpa cooldown reduction',
@@ -107,7 +107,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     },
     priceLifetime: 349,
     durationsSupported: ['Lifetime'],
-    gamemodesSupported: ['Lifesteal'],
+    gamemodesSupported: ['Survival'],
     perks: [
       'Custom [CHAMPION] pixel-art chat & tab prefix',
       '12 /sethome locations across realms',
@@ -139,7 +139,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     },
     priceLifetime: 499,
     durationsSupported: ['Lifetime'],
-    gamemodesSupported: ['Lifesteal'],
+    gamemodesSupported: ['Survival'],
     perks: [
       'Custom [TITAN] pixel-art chat & tab prefix',
       '16 /sethome locations + /back on death cooldown',
@@ -171,7 +171,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     },
     priceLifetime: 699,
     durationsSupported: ['Lifetime'],
-    gamemodesSupported: ['Lifesteal'],
+    gamemodesSupported: ['Survival'],
     perks: [
       'Custom [PRIMAL] pixel-art chat & tab prefix',
       '25 /sethome locations + zero teleport warmup',
@@ -197,11 +197,11 @@ export const DEFAULT_PRODUCTS: Product[] = [
     priceLifetime: 49,
     originalPriceLifetime: 139,
     durationsSupported: ['Lifetime'],
-    gamemodesSupported: ['Lifesteal'],
+    gamemodesSupported: ['Survival'],
     perks: [
       'Higher tier loot table at /warp crates',
       'Guaranteed Uncommon+ enchantment or diamond piece',
-      'Includes bonus 250 Claim Blocks on Lifesteal',
+      'Includes bonus 250 Claim Blocks on Survival',
     ],
     crateRewards: [
       { item: 'Diamond Pickaxe (Fortune II / Unb III)', rarity: 'Uncommon', chance: '35%' },
@@ -221,22 +221,22 @@ export const DEFAULT_PRODUCTS: Product[] = [
     name: 'Epic Key',
     category: 'Crate Keys',
     shortDescription:
-      'High-value key dropping custom-enchanted armor, netherite ingots, and Lifesteal hearts.',
+      'High-value key dropping custom-enchanted armor, netherite ingots, and Survival hearts.',
     artworkUrl: '/src/assets/images/crate_epic_artwork_1796554179876.jpg',
     artworkTheme: 'epic',
     priceLifetime: 79,
     originalPriceLifetime: 249,
     durationsSupported: ['Lifetime'],
-    gamemodesSupported: ['Lifesteal'],
+    gamemodesSupported: ['Survival'],
     perks: [
       'Guaranteed Epic loot roll with zero filler drops',
-      'Chance at Lifesteal Heart Containers & Netherite gear',
+      'Chance at Survival Heart Containers & Netherite gear',
       'Broadcast announcement on top 5% pulls',
     ],
     crateRewards: [
       { item: 'Ember Chestplate (Prot IV / Fire Res)', rarity: 'Epic', chance: '38%' },
       { item: '3x Netherite Ingots + 50,000 Coins', rarity: 'Epic', chance: '30%' },
-      { item: '+1 Heart Container (Lifesteal)', rarity: 'Legendary', chance: '20%' },
+      { item: '+1 Heart Container (Survival)', rarity: 'Legendary', chance: '20%' },
       { item: 'Skeleton Spawner', rarity: 'Legendary', chance: '12%' },
     ],
     enabled: true,
@@ -257,7 +257,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     priceLifetime: 119,
     originalPriceLifetime: 399,
     durationsSupported: ['Lifetime'],
-    gamemodesSupported: ['Lifesteal'],
+    gamemodesSupported: ['Survival'],
     perks: [
       'Premium loot pool with custom EmberCube enchantments',
       'Chance for Permanent Cosmetic Kill Effects',
@@ -287,7 +287,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     priceLifetime: 179,
     originalPriceLifetime: 599,
     durationsSupported: ['Lifetime'],
-    gamemodesSupported: ['Lifesteal'],
+    gamemodesSupported: ['Survival'],
     perks: [
       'Exclusive Mythic Relic pool at /warp crates',
       'Chance to win Starter or Knight Rank Voucher',
@@ -313,7 +313,7 @@ export const DEFAULT_BUNDLES: BundleOffer[] = [
     name: 'THE EMBER BUNDLE',
     tagline: 'Unlock more. Save more.',
     description:
-      'Kickstart your domination on Lifesteal with the Lifetime Emperor Rank paired with 3x Mythic Crate Keys and 2x Legendary Keys at an exclusive bundle rate.',
+      'Kickstart your domination on Survival with the Lifetime Emperor Rank paired with 3x Mythic Crate Keys and 2x Legendary Keys at an exclusive bundle rate.',
     artworkUrl: '/src/assets/images/ember_bundle_banner_1796544504947.jpg',
     includedItems: [
       {
@@ -322,21 +322,21 @@ export const DEFAULT_BUNDLES: BundleOffer[] = [
         category: 'Ranks',
         quantity: 1,
         duration: 'Lifetime',
-        gamemode: 'Lifesteal',
+        gamemode: 'Survival',
       },
       {
         productId: 'crate-mythic',
         productName: 'Mythic Key',
         category: 'Crate Keys',
         quantity: 3,
-        gamemode: 'Lifesteal',
+        gamemode: 'Survival',
       },
       {
         productId: 'crate-legendary',
         productName: 'Legendary Key',
         category: 'Crate Keys',
         quantity: 2,
-        gamemode: 'Lifesteal',
+        gamemode: 'Survival',
       },
     ],
     originalPrice: 4744,
