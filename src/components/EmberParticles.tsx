@@ -65,10 +65,7 @@ export function EmberParticles({ count = 24, className = '' }: EmberSparksProps)
     const sparks: Spark[] = Array.from({ length: effectiveCount }, () => makeSpark(true));
 
     const draw = () => {
-      if (document.hidden) {
-        rafId = window.requestAnimationFrame(draw);
-        return;
-      }
+      if (document.hidden) return;
 
       ctx.clearRect(0, 0, width, height);
 
@@ -98,12 +95,17 @@ export function EmberParticles({ count = 24, className = '' }: EmberSparksProps)
       rafId = window.requestAnimationFrame(draw);
     };
 
-    rafId = window.requestAnimationFrame(draw);
+    const start = () => { if (!document.hidden && !rafId) rafId = window.requestAnimationFrame(draw); };
+    const stop = () => { if (rafId) window.cancelAnimationFrame(rafId); rafId = 0; };
+    const onVisibilityChange = () => { if (document.hidden) stop(); else start(); };
+    start();
     window.addEventListener('resize', resize);
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [count, prefersReduced]);
 
