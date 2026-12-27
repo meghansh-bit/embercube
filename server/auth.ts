@@ -7,7 +7,7 @@ const SESSION_SECRET =
 export interface AuthTokenPayload {
   sub: string;
   email: string;
-  role: 'customer' | 'admin';
+  role: 'customer' | 'admin' | 'owner';
   exp: number;
 }
 
@@ -127,7 +127,7 @@ export function requireAdmin(
     return;
   }
   const payload = verifyToken(token);
-  if (!payload || payload.role !== 'admin') {
+  if (!payload || !['admin', 'owner'].includes(payload.role)) {
     res.status(403).json({ error: 'Administrator privileges required.' });
     return;
   }
