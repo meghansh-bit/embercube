@@ -45,7 +45,7 @@ export function AccountPage() {
     pushToast,
   } = useStore();
 
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [mcUsername, setMcUsername] = useState('');
@@ -78,37 +78,9 @@ export function AccountPage() {
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError('');
-    setSubmitting(true);
-    try {
-      const endpoint = mode === 'login' ? '/api/auth/login' : '/api/auth/register';
-      const payload =
-        mode === 'login'
-          ? { email, password }
-          : { email, password, minecraftUsername: mcUsername, platform };
-
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setAuthError(data.error || 'Authentication failed.');
-        return;
-      }
-
-      setCustomerSession(data.token, data.user);
-      pushToast(
-        mode === 'login'
-          ? `Welcome back, ${data.user.minecraftUsername || data.user.email}!`
-          : 'Account created and Minecraft username linked.',
-        'success'
-      );
-    } catch {
-      setAuthError('Unable to reach authentication server.');
-    } finally {
-      setSubmitting(false);
-    }
+    setAuthNotice(
+      'NLogin website authentication is not connected yet. The secure server-side verification bridge must be configured before this password can be checked.'
+    );
   };
 
   const handleProfileSave = async (e: React.FormEvent) => {
@@ -166,108 +138,35 @@ export function AccountPage() {
                   <ShieldCheck className="h-5 w-5 text-[#FFCA66]" />
                 </div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#F0A52B]">
-                  {mode === 'login' ? 'Welcome back, player' : 'Join the community'}
+                  Welcome back, player
                 </p>
                 <h1 className="font-display text-3xl font-extrabold tracking-tight text-white sm:text-[34px]">
-                  {mode === 'login' ? 'SIGN IN TO' : 'CREATE YOUR'}{' '}
+                  SIGN IN TO 
                   <span className="text-[#F0A52B]">EMBERCUBE</span>
                 </h1>
                 <p className="max-w-sm text-sm leading-6 text-[#A5ADB5]">
-                  {mode === 'login'
-                    ? 'One account for your store purchases, player profile and support tickets.'
-                    : 'Create your account to manage purchases, link your Minecraft username and contact support.'}
+                  Use the same Minecraft username and password you use to log in to EmberCube in-game.
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 rounded-xl border border-white/10 bg-[#0B0D0F] p-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('login');
-                    setAuthError('');
-                    setAuthNotice('');
-                  }}
-                  className={`rounded-lg py-2.5 text-xs font-bold transition-all cursor-pointer ${
-                    mode === 'login'
-                      ? 'bg-[#F0A52B] text-[#111519] shadow-[0_3px_14px_rgba(240,165,43,0.18)]'
-                      : 'text-[#A5ADB5] hover:text-white'
-                  }`}
-                >
-                  Sign In
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('register');
-                    setAuthError('');
-                    setAuthNotice('');
-                  }}
-                  className={`rounded-lg py-2.5 text-xs font-bold transition-all cursor-pointer ${
-                    mode === 'register'
-                      ? 'bg-[#F0A52B] text-[#111519] shadow-[0_3px_14px_rgba(240,165,43,0.18)]'
-                      : 'text-[#A5ADB5] hover:text-white'
-                  }`}
-                >
-                  Create Account
-                </button>
-              </div>
 
               <form onSubmit={handleAuthSubmit} className="space-y-4">
-                {mode === 'register' && (
-                  <>
-                    <div>
-                      <label htmlFor="acc-mc-user" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#A5ADB5]">
-                        Minecraft Username
-                      </label>
-                      <div className="relative">
-                        <Gamepad2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77818B]" />
-                        <input
-                          id="acc-mc-user"
-                          type="text"
-                          required
-                          value={mcUsername}
-                          onChange={(e) => setMcUsername(e.target.value)}
-                          placeholder="Your in-game username"
-                          className="w-full rounded-xl border border-white/10 bg-[#090B0D] py-3 pl-10 pr-3.5 text-sm text-white outline-none transition-colors placeholder:text-[#59616A] focus:border-[#F0A52B]/70 focus:ring-2 focus:ring-[#F0A52B]/10"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#A5ADB5]">Minecraft Edition</span>
-                      <div className="grid grid-cols-2 gap-2">
-                        {(['Java', 'Bedrock'] as MinecraftPlatform[]).map((ed) => (
-                          <button
-                            key={ed}
-                            type="button"
-                            onClick={() => setPlatform(ed)}
-                            className={`rounded-xl border py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
-                              platform === ed
-                                ? 'border-[#F0A52B]/70 bg-[#F0A52B]/10 text-[#FFCA66]'
-                                : 'border-white/10 bg-[#090B0D] text-[#A5ADB5] hover:border-white/20 hover:text-white'
-                            }`}
-                          >
-                            {ed}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </>
-                )}
+
 
                 <div>
-                  <label htmlFor="acc-email" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#A5ADB5]">
-                    Email Address
+                  <label htmlFor="acc-mc-login" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#A5ADB5]">
+                    Minecraft Username
                   </label>
                   <div className="relative">
-                    <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77818B]" />
+                    <Gamepad2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77818B]" />
                     <input
-                      id="acc-email"
-                      type="email"
+                      id="acc-mc-login"
+                      type="text"
                       required
-                      autoComplete="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
+                      autoComplete="username"
+                      value={mcUsername}
+                      onChange={(e) => setMcUsername(e.target.value)}
+                      placeholder="Enter your in-game username"
                       className="w-full rounded-xl border border-white/10 bg-[#090B0D] py-3 pl-10 pr-3.5 text-sm text-white outline-none transition-colors placeholder:text-[#59616A] focus:border-[#F0A52B]/70 focus:ring-2 focus:ring-[#F0A52B]/10"
                     />
                   </div>
@@ -294,11 +193,10 @@ export function AccountPage() {
                       id="acc-password"
                       type={showPassword ? 'text' : 'password'}
                       required
-                      minLength={8}
-                      autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                      autoComplete="current-password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder={mode === 'register' ? 'At least 8 characters' : 'Enter your password'}
+                      placeholder="Enter your in-game password"
                       className="w-full rounded-xl border border-white/10 bg-[#090B0D] py-3 pl-10 pr-11 text-sm text-white outline-none transition-colors placeholder:text-[#59616A] focus:border-[#F0A52B]/70 focus:ring-2 focus:ring-[#F0A52B]/10"
                     />
                     <button
@@ -310,9 +208,6 @@ export function AccountPage() {
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
-                  {mode === 'register' && (
-                    <p className="mt-1.5 text-[11px] text-[#77818B]">Use at least 8 characters for your password.</p>
-                  )}
                 </div>
 
                 {authError && (
@@ -333,9 +228,7 @@ export function AccountPage() {
                 >
                   {submitting
                     ? 'PLEASE WAIT...'
-                    : mode === 'login'
-                    ? 'SIGN IN'
-                    : 'CREATE ACCOUNT'}
+                    : 'SIGN IN'}
                   {!submitting && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />}
                 </button>
               </form>
@@ -348,7 +241,7 @@ export function AccountPage() {
 
               <button
                 type="button"
-                onClick={() => setAuthNotice('Google sign-in is ready for backend integration. Connect your Google provider to enable authentication.')}
+                onClick={() => setAuthNotice('Google sign-in will be enabled when its authentication provider is configured.')}
                 className="flex w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-[#171C21] py-3 text-sm font-semibold text-white transition-all hover:border-[#F0A52B]/45 hover:bg-[#1D242A] cursor-pointer"
               >
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[13px] font-extrabold leading-none">
@@ -358,15 +251,13 @@ export function AccountPage() {
               </button>
 
               <p className="text-center text-[11px] leading-5 text-[#77818B]">
-                By continuing, you agree to EmberCube&apos;s store terms and policies.
-                <br />
-                Your Minecraft username is used for in-game delivery.
+                Use your existing in-game login details. EmberCube will never ask you to share them in chat.
               </p>
             </div>
           </div>
 
           <p className="mt-5 text-center text-xs text-[#77818B]">
-            Need help with your account?{' '}
+            Forgot your in-game password?{' '}
             <button type="button" onClick={() => navigate('/support')} className="font-semibold text-[#FFCA66] hover:text-white cursor-pointer">
               Contact support
             </button>
