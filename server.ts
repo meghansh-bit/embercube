@@ -208,7 +208,7 @@ export async function createApp() {
           purpose === 'prefix_texture' ||
           purpose === 'bundle_artwork' ||
           purpose === 'upi_qr') &&
-        req.authUser?.role !== 'admin'
+        req.authUser?.role !== 'admin' && req.authUser?.role !== 'owner'
       ) {
         res.status(403).json({ error: 'Only administrators can upload store assets.' });
         return;
@@ -523,7 +523,7 @@ export async function createApp() {
     const invoices = db.invoices.filter((inv) =>
       orders.some((o) => o.id === inv.orderId)
     );
-    const tickets = db.tickets.filter((t) => t.userId === user!.id);
+    const tickets = db.tickets.filter((t) => t.userId === user!.id).map(hideTicketEmail);
     const notifications = db.notifications.filter(
       (n) => n.userId === user!.id || n.customerEmail === user!.email
     );
@@ -1122,7 +1122,7 @@ export async function createApp() {
     }
     const verifyEmail = String(req.query.email || '').trim().toLowerCase();
     const isOwner =
-      (authUser && (authUser.role === 'admin' || order.userId === authUser.sub || order.email === authUser.email)) ||
+      (authUser && ((authUser.role === 'admin' || authUser.role === 'owner') || order.userId === authUser.sub || order.email === authUser.email)) ||
       (verifyEmail && verifyEmail === order.email);
 
     if (!isOwner) {
@@ -1242,7 +1242,7 @@ export async function createApp() {
       const ticket = db.tickets.find((t) => t.id === req.params.id);
       if (!ticket) return { status: 404 as const, error: 'Ticket not found.' };
 
-      const isAdmin = req.authUser?.role === 'admin';
+      const isAdmin = req.authUser?.role === 'admin' || req.authUser?.role === 'owner';
       if (!isAdmin && ticket.userId !== req.authUser?.sub) {
         return { status: 403 as const, error: 'You can only reply to your own tickets.' };
       }
