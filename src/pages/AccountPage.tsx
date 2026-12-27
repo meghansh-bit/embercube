@@ -222,10 +222,8 @@ export function AccountPage() {
                   type="submit"
                   className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#FFCA66] to-[#E99A20] py-3.5 text-sm font-extrabold text-[#17120A] shadow-[0_6px_22px_rgba(240,165,43,0.18)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {submitting
-                    ? 'PLEASE WAIT...'
-                    : 'SIGN IN'}
-                  {!submitting && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />}
+                  SIGN IN
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </button>
               </form>
 
