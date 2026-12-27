@@ -71,12 +71,22 @@ export function BundlesPage() {
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
                   <div className="lg:col-span-5 bg-[#0B0D0F] min-h-[280px]">
-                    <img
-                      src={bundle.artworkUrl}
-                      alt={bundle.name}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover"
-                    />
+                    <div className="relative flex min-h-[280px] h-full items-center justify-center overflow-hidden bg-[#0E1216]">
+                      <div className="absolute inset-0" style={{ background: 'radial-gradient(circle at 50% 42%, rgba(240,165,43,0.24), transparent 62%)' }} />
+                      <div className="absolute inset-6 rounded-2xl border border-[#F0A52B]/20" />
+                      <svg viewBox="0 0 240 190" className="relative w-56 max-w-[75%] drop-shadow-[0_20px_30px_rgba(0,0,0,0.65)]" role="img" aria-label="EmberCube bundle emblem">
+                        <polygon points="120,18 190,55 120,92 50,55" fill="#3A2918" stroke="#FFCA66" strokeWidth="3" />
+                        <polygon points="50,55 120,92 120,166 50,129" fill="#211A13" stroke="#D97706" strokeWidth="3" />
+                        <polygon points="190,55 120,92 120,166 190,129" fill="#14181B" stroke="#F0A52B" strokeWidth="3" />
+                        <path d="M120 38 155 56 120 74 85 56Z" fill="#F0A52B" opacity=".85" />
+                        <path d="M82 76 120 96 120 140 82 120Z" fill="#8B551E" opacity=".85" />
+                        <path d="M158 76 120 96 120 140 158 120Z" fill="#5A3518" />
+                        <path d="M108 103h24v26h-24z" fill="#FFCA66" stroke="#FFF0C2" strokeWidth="2" />
+                        <path d="M120 107 115 117h5l-2 8 9-12h-6l3-6Z" fill="#4A2B10" />
+                        <path d="M64 48 120 18l56 30" fill="none" stroke="#FFF0C2" strokeWidth="2" opacity=".7" />
+                      </svg>
+                      <span className="absolute bottom-5 text-[10px] font-bold uppercase tracking-[0.35em] text-[#FFCA66]/70">EmberCube • Special Bundle</span>
+                    </div>
                   </div>
 
                   <div className="lg:col-span-7 p-6 sm:p-9 flex flex-col justify-between space-y-6">
