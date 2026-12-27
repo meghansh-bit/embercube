@@ -1290,7 +1290,7 @@ export async function createApp() {
     const updated = await mutateDatabase((db) => {
       const ticket = db.tickets.find((t) => t.id === req.params.id);
       if (!ticket) return { status: 404 as const, error: 'Ticket not found.' };
-      const isAdmin = req.authUser?.role === 'admin';
+      const isAdmin = req.authUser?.role === 'admin' || req.authUser?.role === 'owner';
       if (!isAdmin && ticket.userId !== req.authUser?.sub) {
         return { status: 403 as const, error: 'Unauthorized.' };
       }
