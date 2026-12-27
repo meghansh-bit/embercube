@@ -730,8 +730,8 @@ export function CheckoutPage() {
                         <div className="sm:col-span-4 flex flex-col items-center">
                           <div className="bg-white p-2 rounded-xl shadow-lg w-full max-w-[175px]">
                             <img
-                              src={settings.upiQrUrl}
-                              alt="EmberCube Official UPI QR Code"
+                              src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(`upi://pay?pa=${settings.upiId}&pn=${settings.upiAccountName}&am=${cartTotals.finalTotal.toFixed(2)}&cu=INR&tn=EmberCube`)}`}
+                              alt="EmberCube UPI payment QR code for the exact order amount"
                               className="w-full h-auto rounded-lg object-contain"
                             />
                           </div>
