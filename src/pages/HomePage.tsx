@@ -99,7 +99,7 @@ export function HomePage(_props: HomePageProps) {
     {
       icon: Globe,
       title: 'Java & Bedrock',
-      desc: 'Seamless crossplay on Lifesteal',
+      desc: 'Seamless crossplay on Survival',
     },
     {
       icon: ShieldCheck,
@@ -250,7 +250,7 @@ export function HomePage(_props: HomePageProps) {
                     Java &amp; Bedrock Crossplay · INR (₹)
                   </span>
                   <span className="font-mono text-[#FFCA66]">
-                    Flagship Lifesteal Realm
+                    Flagship Survival Realm
                   </span>
                 </div>
               </div>
@@ -295,7 +295,7 @@ export function HomePage(_props: HomePageProps) {
             </h2>
           </div>
           <p className="text-sm text-[#A5ADB5] max-w-md">
-            Choose between Lifetime or 30-day Lifesteal Ranks and instant-open Crate Keys.
+            Get season-long Lifetime Survival Ranks and instant-open Crate Keys.
           </p>
         </div>
 
@@ -368,7 +368,7 @@ export function HomePage(_props: HomePageProps) {
             <div>
               <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#F0A52B]">
                 <Flame className="w-3.5 h-3.5" />
-                <span>Lifesteal Season Event Duration</span>
+                <span>Survival Season Event Duration</span>
               </div>
               <h2 className="font-display text-xl sm:text-2xl font-bold text-white mt-0.5">
                 Molten Launch Event · Main Bundle Window
@@ -422,7 +422,7 @@ export function HomePage(_props: HomePageProps) {
                   Join the EmberCube Discord &amp; Review Rules
                 </h3>
                 <p className="text-sm text-[#A5ADB5] mt-1 leading-relaxed">
-                  Get seasonal Lifesteal announcements, giveaways, ban appeals, and read our fair-play Rules &amp; Terms of Service before competing.
+                  Get seasonal Survival announcements, giveaways, ban appeals, and read our fair-play Rules &amp; Terms of Service before competing.
                 </p>
               </div>
             </div>
