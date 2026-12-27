@@ -81,7 +81,7 @@ export function CouponPromoPopup() {
           animate={{ opacity: 1 }}
           exit={prefersReduced ? undefined : { opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] max-w-[292px] no-print"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 px-4 py-6 backdrop-blur-[2px] no-print"
           role="dialog"
           aria-labelledby="ember20-popup-title"
         >
@@ -92,7 +92,7 @@ export function CouponPromoPopup() {
             exit={prefersReduced ? undefined : { opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full rounded-xl bg-[#111519] border border-[#F0A52B]/45 shadow-[0_12px_36px_rgba(0,0,0,0.55)] overflow-hidden"
+            className="relative w-full max-w-[340px] rounded-2xl bg-[#111519] border border-[#F0A52B]/50 shadow-[0_20px_70px_rgba(0,0,0,0.7)] overflow-hidden"
           >
             <div className="h-1.5 w-full bg-gradient-to-r from-[#E85D04] via-[#F0A52B] to-[#FFCA66]" />
 
@@ -106,8 +106,8 @@ export function CouponPromoPopup() {
             </button>
 
             <div className="p-3.5 space-y-3 text-center">
-              <div className="mx-auto w-8 h-8 rounded-lg bg-gradient-to-br from-[#F0A52B]/25 to-[#E85D04]/20 border border-[#F0A52B]/40 flex items-center justify-center shadow-[0_0_24px_rgba(240,165,43,0.25)]">
-                <Flame className="w-4 h-4 text-[#FFCA66]" />
+              <div className="mx-auto w-11 h-11 rounded-xl bg-gradient-to-br from-[#F0A52B]/25 to-[#E85D04]/20 border border-[#F0A52B]/45 flex items-center justify-center shadow-[0_0_28px_rgba(240,165,43,0.22)]">
+                <Tag className="w-5 h-5 text-[#FFCA66]" />
               </div>
 
               <div className="space-y-1.5">
