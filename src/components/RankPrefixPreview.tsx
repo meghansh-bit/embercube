@@ -17,7 +17,7 @@ interface RankPrefixPreviewProps {
 
 const OFFICIAL_PREFIX_TEXTURES: Record<string, string> = {
   TITAN: '/assets/rank-prefixes/titan.svg',
-  BOLT: '/assets/rank-prefixes/bolt.svg',
+  BOLT: '/assets/rank-prefixes/bolt.webp',
   PRIMAL: '/assets/rank-prefixes/primal.svg',
   CHAMPION: '/assets/rank-prefixes/champion.svg',
 };
