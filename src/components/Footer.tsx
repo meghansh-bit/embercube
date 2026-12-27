@@ -223,14 +223,6 @@ export function Footer() {
             EmberCube is not affiliated with, endorsed by, or associated with Mojang Studios or Microsoft. Minecraft is a trademark of Microsoft.
           </p>
           <div className="flex items-center gap-4 shrink-0">
-            <a
-              href="https://discord.gg/rybernt"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-semibold text-[#FFCA66] hover:text-[#F0A52B] transition-colors"
-            >
-              <span>Powered by RyberntCloud</span>
-            </a>
             <span className="font-mono text-[#A5ADB5]">
               &copy; {new Date().getFullYear()} EmberCube Network
             </span>
