@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Check, Copy, Flame, Sparkles, Tag, X } from 'lucide-react';
+import { Check, Copy, Sparkles, Tag, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 
 const FIVE_MINUTES_MS = 5 * 60 * 1000;
