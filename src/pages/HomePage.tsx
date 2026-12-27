@@ -38,6 +38,8 @@ function getEventRemaining(targetMs: number) {
 export function HomePage(_props: HomePageProps) {
   const { settings, categories, bundles, navigate, pushToast } = useStore();
   const [ipCopied, setIpCopied] = useState(false);
+  const [playerStatus, setPlayerStatus] = useState<{ online: number; max: number } | null>(null);
+  const [playerStatusChecked, setPlayerStatusChecked] = useState(false);
   const prefersReduced = useReducedMotion();
 
   // Deterministic 14-day rolling event anchor anchored per UTC fortnight so countdown stays realistic & live
@@ -54,6 +56,26 @@ export function HomePage(_props: HomePageProps) {
     }, 1000);
     return () => window.clearInterval(timer);
   }, [eventTargetMs]);
+
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    const loadPlayerCount = async () => {
+      try {
+        const response = await fetch(`https://api.mcsrvstat.us/3/${encodeURIComponent(settings.serverIp)}`, { signal: controller.signal, cache: 'no-store' });
+        if (!response.ok) throw new Error('Status unavailable');
+        const data = await response.json();
+        if (!active) return;
+        setPlayerStatus(data.online && data.players ? { online: data.players.online, max: data.players.max } : null);
+        setPlayerStatusChecked(true);
+      } catch {
+        if (active) setPlayerStatusChecked(true);
+      }
+    };
+    void loadPlayerCount();
+    const timer = window.setInterval(() => { void loadPlayerCount(); }, 60000);
+    return () => { active = false; controller.abort(); window.clearInterval(timer); };
+  }, [settings.serverIp]);
 
   const discordUrl = settings.discordUrl || 'https://discord.gg/a2uQ2fQeZd';
   const featuredBundle = bundles.find((b) => b.enabled && b.featured) || bundles[0];
@@ -106,7 +128,7 @@ export function HomePage(_props: HomePageProps) {
       {/* 1. CINEMATIC HERO SECTION */}
       <section className="relative overflow-hidden border-b border-white/10 bg-[#0B0D0F] ember-grid-bg">
         {/* Ambient rising voxel ember sparks */}
-        <EmberParticles count={22} />
+        <EmberParticles count={8} />
 
         {/* Ambient volcanic glow */}
         <div
@@ -199,6 +221,10 @@ export function HomePage(_props: HomePageProps) {
                       </>
                     )}
                   </motion.button>
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#0B0D0F] px-2.5 py-1.5 text-xs font-semibold text-[#A5ADB5]" aria-live="polite">
+                    <span className={playerStatus ? 'h-2 w-2 rounded-full bg-[#45C878]' : 'h-2 w-2 rounded-full bg-[#69737D]'} />
+                    {playerStatus ? <><strong className="text-white tabular-nums">{playerStatus.online}</strong> / {playerStatus.max} online</> : playerStatusChecked ? 'Server offline' : 'Checking players…'}
+                  </span>
                 </div>
               </div>
             </motion.div>
@@ -212,6 +238,8 @@ export function HomePage(_props: HomePageProps) {
             >
               <div className="group relative w-full min-h-[280px] sm:min-h-[360px] rounded-2xl overflow-hidden border border-white/15 bg-[#111519] shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
                 <img
+                  fetchPriority="high"
+                  decoding="async"
                   src="/src/assets/images/hero_ember_cube_1796544504863.jpg"
                   alt="EmberCube molten obsidian cube floating in volcanic Minecraft cavern"
                   referrerPolicy="no-referrer"
@@ -286,6 +314,8 @@ export function HomePage(_props: HomePageProps) {
               >
                 <div className="relative w-full aspect-[16/10] bg-[#0B0D0F] overflow-hidden">
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={cat.artworkUrl}
                     alt={`${cat.name} 3D Minecraft artwork`}
                     referrerPolicy="no-referrer"
