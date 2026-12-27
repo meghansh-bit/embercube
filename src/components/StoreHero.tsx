@@ -32,7 +32,7 @@ export function StoreHero({ activeCategory }: StoreHeroProps) {
 
   return (
     <section className="relative overflow-hidden rounded-3xl border border-[#F0A52B]/35 bg-[#0B0D0F] shadow-[0_30px_90px_rgba(0,0,0,0.7)]">
-      <EmberParticles count={26} />
+      <EmberParticles count={12} />
 
       {/* Organic Volcanic Lava Background Layers */}
       <div
@@ -77,13 +77,13 @@ export function StoreHero({ activeCategory }: StoreHeroProps) {
 
           <div className="space-y-3">
             <h1
-              className="font-display text-4xl sm:text-6xl font-black tracking-tight text-white leading-[1.02]"
+              className="font-calligraphy text-5xl sm:text-7xl lg:text-[5.5rem] font-semibold italic tracking-tight text-white leading-[0.88] drop-shadow-[0_8px_28px_rgba(240,165,43,0.16)]"
               style={{ textWrap: 'balance' }}
             >
-              CLAIM YOUR <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FFCA66] via-[#F0A52B] to-[#EF4444]">LEGACY.</span>
+              <span className="block text-[#F6E7C8]">Claim Your</span><span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#FFF0C2] via-[#F0A52B] to-[#D97706]">Legacy.</span>
             </h1>
             <p className="text-base sm:text-lg text-[#A5ADB5] max-w-xl leading-relaxed">
-              Unlock exclusive ranks, powerful perks, and epic crate rewards on the premier Minecraft Lifesteal network.
+              Choose your legacy. Discover exclusive ranks, rare crate keys, and rewards forged for the EmberCube world.
             </p>
           </div>
 
