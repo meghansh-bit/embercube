@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import type { StoreCategoryName } from '../types/store';
 
 interface ProductArtworkProps {
@@ -127,54 +127,14 @@ export const THEME_PALETTES: Record<string, TierPalette> = {
   },
 };
 
-// Seed data stores source-tree paths; resolve them through Vite's asset graph for production.
-const bundledArtwork = import.meta.glob('../assets/images/*', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-}) as Record<string, string>;
-
+// Store product visuals are rendered as native voxel-style SVG artwork, not generated image assets.
 export function ProductArtwork({
-  artworkUrl,
   artworkTheme,
   category,
   name,
   className = 'w-full aspect-[4/3]',
 }: ProductArtworkProps) {
-  const [imgFailed, setImgFailed] = useState(false);
   const palette = THEME_PALETTES[artworkTheme] || THEME_PALETTES.emperor;
-
-  // Resolve artwork paths saved by the admin/seed catalog through Vite's
-  // production asset manifest. Keep remote and public URLs unchanged.
-  const sourceAssetPath = artworkUrl?.replace(/^\/?src\/assets\/images\//, '../assets/images/');
-  const resolvedArtworkUrl = artworkUrl
-    ? bundledArtwork[sourceAssetPath || ''] || artworkUrl
-    : undefined;
-
-  if (artworkUrl && !imgFailed) {
-    return (
-      <div
-        className={`relative overflow-hidden bg-[#0E1216] flex items-center justify-center ${className}`}
-      >
-        <img
-          src={resolvedArtworkUrl}
-          alt={name}
-          referrerPolicy="no-referrer"
-          onError={() => setImgFailed(true)}
-          className="w-full h-full object-cover"
-        />
-        {/* Subtle tier-tinted inner rim & dark card seam blend */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            boxShadow: `inset 0 0 0 1px ${palette.primary}33`,
-            background:
-              'linear-gradient(to top, #151A1F 0%, rgba(21,26,31,0.2) 28%, transparent 55%)',
-          }}
-        />
-      </div>
-    );
-  }
 
   return (
     <div
