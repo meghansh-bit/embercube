@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
   Check,
-  Clock,
   Copy,
   ExternalLink,
   Flame,
@@ -352,7 +351,19 @@ export function HomePage(_props: HomePageProps) {
         <div className="rounded-2xl bg-[#111519] border border-[#F0A52B]/30 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 shadow-[0_14px_36px_rgba(0,0,0,0.45)]">
           <div className="flex items-start sm:items-center gap-4">
             <div className="w-11 h-11 rounded-xl bg-[#151A1F] border border-[#F0A52B]/40 flex items-center justify-center shrink-0">
-              <Clock className="w-5 h-5 text-[#FFCA66]" />
+              <svg viewBox="0 0 32 32" className="h-6 w-6" role="img" aria-label="Minecraft clock" shapeRendering="crispEdges">
+                <rect x="7" y="2" width="18" height="2" fill="#8B5A2B" />
+                <rect x="4" y="4" width="24" height="2" fill="#D69A42" />
+                <rect x="2" y="7" width="2" height="18" fill="#8B5A2B" />
+                <rect x="4" y="6" width="24" height="20" fill="#F0C36A" />
+                <rect x="6" y="8" width="20" height="16" fill="#FFF0B5" />
+                <rect x="7" y="10" width="18" height="12" fill="#D89B43" />
+                <rect x="9" y="11" width="14" height="10" fill="#F7D987" />
+                <rect x="15" y="12" width="2" height="6" fill="#55351D" />
+                <rect x="16" y="16" width="5" height="2" fill="#55351D" />
+                <rect x="4" y="26" width="24" height="2" fill="#8B5A2B" />
+                <rect x="7" y="28" width="18" height="2" fill="#D69A42" />
+              </svg>
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#F0A52B]">
