@@ -36,8 +36,7 @@ export function AdminSupportTab({
       !q ||
       t.id.toLowerCase().includes(q) ||
       t.subject.toLowerCase().includes(q) ||
-      t.minecraftUsername.toLowerCase().includes(q) ||
-      t.customerEmail.toLowerCase().includes(q);
+      t.minecraftUsername.toLowerCase().includes(q);
     const matchStatus = statusFilter === 'all' || t.status === statusFilter;
     return matchQ && matchStatus;
   });
@@ -187,8 +186,7 @@ export function AdminSupportTab({
                       {activeTicket.category} · Player:{' '}
                       <span className="text-white font-semibold">
                         {activeTicket.minecraftUsername}
-                      </span>{' '}
-                      ({activeTicket.customerEmail})
+                      </span>
                     </div>
                     <h3 className="font-display text-lg font-bold text-white mt-1">
                       {activeTicket.subject}
