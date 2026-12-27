@@ -46,11 +46,8 @@ export function AccountPage() {
   } = useStore();
 
 
-  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [mcUsername, setMcUsername] = useState('');
-  const [platform, setPlatform] = useState<MinecraftPlatform>('Java');
-  const [submitting, setSubmitting] = useState(false);
   const [authError, setAuthError] = useState('');
   const [authNotice, setAuthNotice] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -177,7 +174,7 @@ export function AccountPage() {
                     <label htmlFor="acc-password" className="block text-[11px] font-semibold uppercase tracking-wider text-[#A5ADB5]">
                       Password
                     </label>
-                    {mode === 'login' && (
+                    {true && (
                       <button
                         type="button"
                         onClick={() => setAuthNotice('Password recovery will be available after the backend is configured.')}
@@ -223,7 +220,6 @@ export function AccountPage() {
 
                 <button
                   type="submit"
-                  disabled={submitting}
                   className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#FFCA66] to-[#E99A20] py-3.5 text-sm font-extrabold text-[#17120A] shadow-[0_6px_22px_rgba(240,165,43,0.18)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {submitting
