@@ -153,7 +153,7 @@ export function HomePage(_props: HomePageProps) {
               </div>
 
               <h1
-                className="font-display text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-tight text-white leading-[1.06]"
+                className="font-calligraphy text-5xl sm:text-6xl lg:text-[68px] font-semibold italic tracking-wide text-white leading-[0.98]"
                 style={{ textWrap: 'balance' }}
               >
                 {settings.heroHeading}
