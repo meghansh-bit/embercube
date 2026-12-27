@@ -1,6 +1,5 @@
 import crypto from 'node:crypto';
 import type { Request, Response, NextFunction } from 'express';
-import { adminAuth } from '../src/lib/firebase-admin.ts';
 
 const SESSION_SECRET =
   process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
@@ -10,7 +9,6 @@ export interface AuthTokenPayload {
   email: string;
   role: 'customer' | 'admin';
   exp: number;
-  authSource?: 'session' | 'firebase';
 }
 
 export function hashPassword(password: string): string {
@@ -86,22 +84,7 @@ export function verifyToken(token: string): AuthTokenPayload | null {
 export async function verifyAnyBearerToken(
   token: string
 ): Promise<AuthTokenPayload | null> {
-  const localPayload = verifyToken(token);
-  if (localPayload) return localPayload;
-
-  try {
-    const decoded = await adminAuth.verifyIdToken(token);
-    if (!decoded.uid) return null;
-    return {
-      sub: decoded.uid,
-      email: (decoded.email || `${decoded.uid}@firebase.user`).toLowerCase(),
-      role: 'customer',
-      exp: (decoded.exp || Math.floor(Date.now() / 1000) + 3600) * 1000,
-      authSource: 'firebase',
-    };
-  } catch {
-    return null;
-  }
+  return verifyToken(token);
 }
 
 export interface AuthenticatedRequest extends Request {
