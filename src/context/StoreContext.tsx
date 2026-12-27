@@ -94,8 +94,8 @@ const DEFAULT_SETTINGS: SiteSettings = {
   paymentProviderConfigured: false,
   supportedPaymentMethods: ['Manual UPI QR'],
   upiEnabled: true,
-  upiId: 'poojaggarwal15683-1@okicici',
-  upiAccountName: 'Pooja Mittal',
+  upiId: '9872225995@fam',
+  upiAccountName: 'Meghansh Mittal',
   upiQrUrl: '/assets/aistudio/IMG-20261207-WA0009_b6dc1eb6.jpg',
   upiInstructions:
     'Scan the UPI QR code or copy the UPI ID to pay the exact INR order total. Enter your UTR / Transaction Reference ID below and optionally upload a screenshot.',
