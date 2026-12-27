@@ -66,6 +66,13 @@ import {
 dotenv.config();
 
 const PORT = Number(process.env.PORT || 3000);
+const EMBERCUBE_OWNER_EMAIL = 'meghanshmittal19@gmail.com';
+const getAdminRole = (email: string): 'admin' | 'owner' =>
+  email.trim().toLowerCase() === EMBERCUBE_OWNER_EMAIL ? 'owner' : 'admin';
+const hideTicketEmail = <T extends SupportTicket>(ticket: T) => {
+  const { customerEmail: _privateEmail, ...safeTicket } = ticket;
+  return safeTicket;
+};
 const screenshotRateMap = new Map<string, number[]>();
 
 function checkScreenshotRateLimit(ip: string): boolean {
@@ -1130,12 +1137,12 @@ export async function createApp() {
   // Customer Support Tickets
   app.get('/api/tickets', requireAuth, async (req: AuthenticatedRequest, res) => {
     const db = loadDatabase();
-    if (req.authUser?.role === 'admin') {
-      res.json({ tickets: db.tickets });
+    if (req.authUser?.role === 'admin' || req.authUser?.role === 'owner') {
+      res.json({ tickets: db.tickets.map(hideTicketEmail) });
       return;
     }
     const ownTickets = db.tickets.filter((t) => t.userId === req.authUser?.sub);
-    res.json({ tickets: ownTickets });
+    res.json({ tickets: ownTickets.map(hideTicketEmail) });
   });
 
   app.post('/api/tickets', requireAuth, async (req: AuthenticatedRequest, res) => {
@@ -1197,7 +1204,7 @@ export async function createApp() {
             id: `msg_${crypto.randomUUID()}`,
             ticketId,
             senderRole: 'customer',
-            senderName: user.minecraftUsername || user.email,
+            senderName: user.minecraftUsername || 'Player',
             body: cleanMessage,
             attachmentUrl: safeAttachment,
             createdAt: now,
@@ -1250,7 +1257,7 @@ export async function createApp() {
         ticketId: ticket.id,
         senderRole: isAdmin ? 'admin' : 'customer',
         senderName: isAdmin
-          ? req.authUser?.email || 'EmberCube Staff'
+          ? (req.authUser?.role === 'owner' ? 'EmberCube Owner' : 'EmberCube Admin')
           : senderUser?.minecraftUsername || ticket.minecraftUsername,
         body: cleanBody,
         attachmentUrl: safeAttachment,
@@ -1315,8 +1322,9 @@ export async function createApp() {
       needsBootstrap,
       envConfigured: Boolean(envPass),
       configuredEmailHint: envEmail || db.adminCredential?.email || null,
-      authenticated: authUser?.role === 'admin',
-      adminEmail: authUser?.role === 'admin' ? authUser.email : null,
+      authenticated: authUser?.role === 'admin' || authUser?.role === 'owner',
+      adminEmail: authUser?.role === 'admin' || authUser?.role === 'owner' ? authUser.email : null,
+      adminRole: authUser?.role === 'owner' ? 'owner' : authUser?.role === 'admin' ? 'admin' : null,
     });
   });
 
@@ -1362,12 +1370,12 @@ export async function createApp() {
     const token = signToken({
       sub: 'admin_root',
       email: claimed.email,
-      role: 'admin',
+      role: getAdminRole(claimed.email),
     });
 
     res.status(201).json({
       token,
-      admin: { email: claimed.email, role: 'admin' },
+      admin: { email: claimed.email, role: getAdminRole(claimed.email) },
     });
   });
 
@@ -1390,13 +1398,13 @@ export async function createApp() {
       const token = signToken({
         sub: 'admin_env',
         email: cleanEmail || envEmail || 'admin@embercube.rybernt.net',
-        role: 'admin',
+        role: getAdminRole(cleanEmail || envEmail || 'admin@embercube.rybernt.net'),
       });
       res.json({
         token,
         admin: {
           email: cleanEmail || envEmail || 'admin@embercube.rybernt.net',
-          role: 'admin',
+          role: getAdminRole(cleanEmail || envEmail || 'admin@embercube.rybernt.net'),
         },
       });
       return;
@@ -1420,11 +1428,11 @@ export async function createApp() {
     const token = signToken({
       sub: 'admin_root',
       email: db.adminCredential.email,
-      role: 'admin',
+      role: getAdminRole(db.adminCredential.email),
     });
     res.json({
       token,
-      admin: { email: db.adminCredential.email, role: 'admin' },
+      admin: { email: db.adminCredential.email, role: getAdminRole(db.adminCredential.email) },
     });
   });
 
@@ -1524,7 +1532,7 @@ export async function createApp() {
         authProvider: l.authProvider,
         loggedInAt: l.loggedInAt?.toISOString() || new Date().toISOString(),
       })),
-      tickets: db.tickets,
+      tickets: db.tickets.map(hideTicketEmail),
       upiAuditLogs: db.upiAuditLogs,
     });
   });
