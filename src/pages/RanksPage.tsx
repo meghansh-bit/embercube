@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Check, Clock, Swords } from 'lucide-react';
 import type { DurationOption, Product } from '../types/store';
 import { useStore } from '../context/StoreContext';
@@ -16,7 +16,7 @@ interface RanksPageProps {
 }
 
 export function RanksPage({ onSelectProduct }: RanksPageProps) {
-  const { products, settings } = useStore();
+  const { products } = useStore();
   const duration: DurationOption = 'Lifetime';
   const availableModes = ['Survival'];
   const gamemode = 'Survival';
