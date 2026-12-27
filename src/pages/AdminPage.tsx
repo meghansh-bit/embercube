@@ -200,10 +200,10 @@ export function AdminPage() {
 
           <div className="px-2 py-2 rounded-xl bg-[#0B0D0F] border border-white/10">
             <p className="text-[11px] text-[#A5ADB5] uppercase tracking-wider">
-              Administrator
+              {adminEmail?.toLowerCase() === 'meghanshmittal19@gmail.com' ? 'Owner' : 'Administrator'}
             </p>
             <p className="text-xs font-semibold text-[#FFCA66] truncate mt-0.5">
-              {adminEmail}
+              {adminEmail?.toLowerCase() === 'meghanshmittal19@gmail.com' ? 'EmberCube Owner' : 'EmberCube Admin'}
             </p>
           </div>
 
