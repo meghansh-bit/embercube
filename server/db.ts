@@ -94,14 +94,24 @@ function normalizeState(value: Partial<DatabaseSchema> | null | undefined): Data
       upiEnabled,
       upiId: '9872225995@fam',
       upiAccountName: 'Meghansh Mittal',
+      availableGamemodes: ['Survival'],
       supportedPaymentMethods: buildSupportedPaymentMethods(upiEnabled),
     },
     categories: DEFAULT_CATEGORIES,
     products: products.map((product) => {
       const seed = initial.products.find((item) => item.id === product.id);
-      return { ...product, artworkUrl: product.artworkUrl || seed?.artworkUrl };
+      return {
+        ...product,
+        artworkUrl: product.artworkUrl || seed?.artworkUrl,
+        gamemodesSupported: ['Survival'],
+        ...(product.category === 'Ranks' ? { durationsSupported: ['Lifetime'], price30Days: undefined, originalPrice30Days: undefined } : {}),
+      };
     }),
-    bundles: Array.isArray(parsed.bundles) ? parsed.bundles : initial.bundles,
+    bundles: (Array.isArray(parsed.bundles) ? parsed.bundles : initial.bundles).map((bundle) => ({
+      ...bundle,
+      description: bundle.description.replace(/Lifesteal/gi, 'Survival'),
+      includedItems: bundle.includedItems.map((item) => ({ ...item, gamemode: 'Survival', ...(item.category === 'Ranks' ? { duration: 'Lifetime' as const } : {}) })),
+    })),
     users: Array.isArray(parsed.users) ? parsed.users : [],
     adminCredential: parsed.adminCredential || null,
     orders: Array.isArray(parsed.orders) ? parsed.orders : [],
