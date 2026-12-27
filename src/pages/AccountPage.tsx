@@ -6,6 +6,13 @@ import {
   Clock,
   FileText,
   LifeBuoy,
+  Eye,
+  EyeOff,
+  Mail,
+  LockKeyhole,
+  Gamepad2,
+  ShieldCheck,
+  ArrowRight,
   LogOut,
   PackageCheck,
   Save,
@@ -45,6 +52,8 @@ export function AccountPage() {
   const [platform, setPlatform] = useState<MinecraftPlatform>('Java');
   const [submitting, setSubmitting] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [authNotice, setAuthNotice] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   const [editMc, setEditMc] = useState('');
   const [editPlatform, setEditPlatform] = useState<MinecraftPlatform>('Java');
@@ -136,149 +145,232 @@ export function AccountPage() {
 
   if (!customerToken || !customerProfile) {
     return (
-      <div className="max-w-md mx-auto px-4 py-14">
-        <div className="rounded-2xl bg-[#111519] border border-white/10 p-6 sm:p-8 space-y-6 shadow-2xl">
-          <div className="space-y-1.5">
-            <h1 className="font-display text-2xl font-extrabold text-white">
-              Player Account
-            </h1>
-            <p className="text-sm text-[#A5ADB5]">
-              Sign in or register to track orders, download invoices, and manage support tickets.
-            </p>
+      <div className="relative min-h-[calc(100vh-150px)] flex items-center justify-center overflow-hidden px-4 py-12 sm:py-16">
+        <div className="pointer-events-none absolute inset-0">
+          <div className="absolute -top-32 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-[#F0A52B]/[0.07] blur-3xl" />
+          <div className="absolute bottom-0 left-0 h-72 w-72 rounded-full bg-[#E87924]/[0.05] blur-3xl" />
+          <div className="absolute inset-0 opacity-[0.16] ember-grid-bg" />
+        </div>
+
+        <div className="relative w-full max-w-[460px]">
+          <div className="mb-5 flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-[0.28em] text-[#A5ADB5]">
+            <span className="h-[3px] w-7 rounded-full bg-[#F0A52B]" />
+            One EmberCube Account
           </div>
 
-          <div className="grid grid-cols-2 p-1 rounded-xl bg-[#0B0D0F] border border-white/10">
-            <button
-              type="button"
-              onClick={() => {
-                setMode('login');
-                setAuthError('');
-              }}
-              className={`py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                mode === 'login'
-                  ? 'bg-[#F0A52B] text-[#0B0D0F]'
-                  : 'text-[#A5ADB5] hover:text-white'
-              }`}
-            >
-              Sign In
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode('register');
-                setAuthError('');
-              }}
-              className={`py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                mode === 'register'
-                  ? 'bg-[#F0A52B] text-[#0B0D0F]'
-                  : 'text-[#A5ADB5] hover:text-white'
-              }`}
-            >
-              Create Account
-            </button>
-          </div>
-
-          <form onSubmit={handleAuthSubmit} className="space-y-4">
-            {mode === 'register' && (
-              <>
-                <div>
-                  <label
-                    htmlFor="acc-mc-user"
-                    className="block text-xs font-medium text-[#A5ADB5] mb-1.5"
-                  >
-                    Minecraft Username
-                  </label>
-                  <input
-                    id="acc-mc-user"
-                    type="text"
-                    required
-                    value={mcUsername}
-                    onChange={(e) => setMcUsername(e.target.value)}
-                    placeholder="Steve_99"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0D0F] border border-white/15 text-sm text-white focus:outline-none focus:border-[#F0A52B]"
-                  />
+          <div className="overflow-hidden rounded-2xl border border-[#F0A52B]/20 bg-[#111519]/95 shadow-[0_24px_90px_rgba(0,0,0,0.55)] backdrop-blur">
+            <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#F0A52B] to-transparent" />
+            <div className="space-y-6 p-6 sm:p-8">
+              <div className="space-y-2">
+                <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#F0A52B]/25 bg-[#F0A52B]/10">
+                  <ShieldCheck className="h-5 w-5 text-[#FFCA66]" />
                 </div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#F0A52B]">
+                  {mode === 'login' ? 'Welcome back, player' : 'Join the community'}
+                </p>
+                <h1 className="font-display text-3xl font-extrabold tracking-tight text-white sm:text-[34px]">
+                  {mode === 'login' ? 'SIGN IN TO' : 'CREATE YOUR'}{' '}
+                  <span className="text-[#F0A52B]">EMBERCUBE</span>
+                </h1>
+                <p className="max-w-sm text-sm leading-6 text-[#A5ADB5]">
+                  {mode === 'login'
+                    ? 'One account for your store purchases, player profile and support tickets.'
+                    : 'Create your account to manage purchases, link your Minecraft username and contact support.'}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 rounded-xl border border-white/10 bg-[#0B0D0F] p-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('login');
+                    setAuthError('');
+                    setAuthNotice('');
+                  }}
+                  className={`rounded-lg py-2.5 text-xs font-bold transition-all cursor-pointer ${
+                    mode === 'login'
+                      ? 'bg-[#F0A52B] text-[#111519] shadow-[0_3px_14px_rgba(240,165,43,0.18)]'
+                      : 'text-[#A5ADB5] hover:text-white'
+                  }`}
+                >
+                  Sign In
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('register');
+                    setAuthError('');
+                    setAuthNotice('');
+                  }}
+                  className={`rounded-lg py-2.5 text-xs font-bold transition-all cursor-pointer ${
+                    mode === 'register'
+                      ? 'bg-[#F0A52B] text-[#111519] shadow-[0_3px_14px_rgba(240,165,43,0.18)]'
+                      : 'text-[#A5ADB5] hover:text-white'
+                  }`}
+                >
+                  Create Account
+                </button>
+              </div>
+
+              <form onSubmit={handleAuthSubmit} className="space-y-4">
+                {mode === 'register' && (
+                  <>
+                    <div>
+                      <label htmlFor="acc-mc-user" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#A5ADB5]">
+                        Minecraft Username
+                      </label>
+                      <div className="relative">
+                        <Gamepad2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77818B]" />
+                        <input
+                          id="acc-mc-user"
+                          type="text"
+                          required
+                          value={mcUsername}
+                          onChange={(e) => setMcUsername(e.target.value)}
+                          placeholder="Your in-game username"
+                          className="w-full rounded-xl border border-white/10 bg-[#090B0D] py-3 pl-10 pr-3.5 text-sm text-white outline-none transition-colors placeholder:text-[#59616A] focus:border-[#F0A52B]/70 focus:ring-2 focus:ring-[#F0A52B]/10"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#A5ADB5]">Minecraft Edition</span>
+                      <div className="grid grid-cols-2 gap-2">
+                        {(['Java', 'Bedrock'] as MinecraftPlatform[]).map((ed) => (
+                          <button
+                            key={ed}
+                            type="button"
+                            onClick={() => setPlatform(ed)}
+                            className={`rounded-xl border py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                              platform === ed
+                                ? 'border-[#F0A52B]/70 bg-[#F0A52B]/10 text-[#FFCA66]'
+                                : 'border-white/10 bg-[#090B0D] text-[#A5ADB5] hover:border-white/20 hover:text-white'
+                            }`}
+                          >
+                            {ed}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                )}
+
                 <div>
-                  <span className="block text-xs font-medium text-[#A5ADB5] mb-1.5">
-                    Platform
-                  </span>
-                  <div className="grid grid-cols-2 gap-2">
-                    {(['Java', 'Bedrock'] as MinecraftPlatform[]).map((ed) => (
-                      <button
-                        key={ed}
-                        type="button"
-                        onClick={() => setPlatform(ed)}
-                        className={`py-2 rounded-xl border text-xs font-semibold cursor-pointer ${
-                          platform === ed
-                            ? 'bg-[#151A1F] border-[#F0A52B] text-[#FFCA66]'
-                            : 'bg-[#0B0D0F] border-white/15 text-[#A5ADB5]'
-                        }`}
-                      >
-                        {ed}
-                      </button>
-                    ))}
+                  <label htmlFor="acc-email" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#A5ADB5]">
+                    Email Address
+                  </label>
+                  <div className="relative">
+                    <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77818B]" />
+                    <input
+                      id="acc-email"
+                      type="email"
+                      required
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="w-full rounded-xl border border-white/10 bg-[#090B0D] py-3 pl-10 pr-3.5 text-sm text-white outline-none transition-colors placeholder:text-[#59616A] focus:border-[#F0A52B]/70 focus:ring-2 focus:ring-[#F0A52B]/10"
+                    />
                   </div>
                 </div>
-              </>
-            )}
 
-            <div>
-              <label
-                htmlFor="acc-email"
-                className="block text-xs font-medium text-[#A5ADB5] mb-1.5"
-              >
-                Email Address
-              </label>
-              <input
-                id="acc-email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="player@example.com"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0D0F] border border-white/15 text-sm text-white focus:outline-none focus:border-[#F0A52B]"
-              />
-            </div>
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between gap-3">
+                    <label htmlFor="acc-password" className="block text-[11px] font-semibold uppercase tracking-wider text-[#A5ADB5]">
+                      Password
+                    </label>
+                    {mode === 'login' && (
+                      <button
+                        type="button"
+                        onClick={() => setAuthNotice('Password recovery will be available after the backend is configured.')}
+                        className="text-[11px] font-semibold text-[#FFCA66] transition-colors hover:text-white cursor-pointer"
+                      >
+                        Forgot password?
+                      </button>
+                    )}
+                  </div>
+                  <div className="relative">
+                    <LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77818B]" />
+                    <input
+                      id="acc-password"
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      minLength={8}
+                      autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder={mode === 'register' ? 'At least 8 characters' : 'Enter your password'}
+                      className="w-full rounded-xl border border-white/10 bg-[#090B0D] py-3 pl-10 pr-11 text-sm text-white outline-none transition-colors placeholder:text-[#59616A] focus:border-[#F0A52B]/70 focus:ring-2 focus:ring-[#F0A52B]/10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((value) => !value)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#77818B] transition-colors hover:text-white cursor-pointer"
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                  {mode === 'register' && (
+                    <p className="mt-1.5 text-[11px] text-[#77818B]">Use at least 8 characters for your password.</p>
+                  )}
+                </div>
 
-            <div>
-              <label
-                htmlFor="acc-password"
-                className="block text-xs font-medium text-[#A5ADB5] mb-1.5"
-              >
-                Password {mode === 'register' && '(min 8 characters)'}
-              </label>
-              <input
-                id="acc-password"
-                type="password"
-                required
-                minLength={8}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0D0F] border border-white/15 text-sm text-white focus:outline-none focus:border-[#F0A52B]"
-              />
-            </div>
+                {authError && (
+                  <div role="alert" className="rounded-xl border border-[#EF5350]/30 bg-[#EF5350]/10 p-3 text-xs text-[#FF8A80]">
+                    {authError}
+                  </div>
+                )}
+                {authNotice && (
+                  <div role="status" className="rounded-xl border border-[#F0A52B]/25 bg-[#F0A52B]/[0.08] p-3 text-xs leading-5 text-[#FFCA66]">
+                    {authNotice}
+                  </div>
+                )}
 
-            {authError && (
-              <div className="p-3 rounded-xl bg-[#EF5350]/10 border border-[#EF5350]/40 text-xs text-[#EF5350]">
-                {authError}
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#FFCA66] to-[#E99A20] py-3.5 text-sm font-extrabold text-[#17120A] shadow-[0_6px_22px_rgba(240,165,43,0.18)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {submitting
+                    ? 'PLEASE WAIT...'
+                    : mode === 'login'
+                    ? 'SIGN IN'
+                    : 'CREATE ACCOUNT'}
+                  {!submitting && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />}
+                </button>
+              </form>
+
+              <div className="flex items-center gap-3">
+                <div className="h-px flex-1 bg-white/10" />
+                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#69737D]">or continue with</span>
+                <div className="h-px flex-1 bg-white/10" />
               </div>
-            )}
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full py-3 rounded-xl bg-[#F0A52B] hover:bg-[#FFCA66] disabled:opacity-60 text-[#0B0D0F] font-bold text-sm transition-colors cursor-pointer shadow-[0_4px_16px_rgba(240,165,43,0.3)]"
-            >
-              {submitting
-                ? 'Please wait...'
-                : mode === 'login'
-                ? 'Sign In'
-                : 'Register & Link Username'}
+              <button
+                type="button"
+                onClick={() => setAuthNotice('Google sign-in is ready for backend integration. Connect your Google provider to enable authentication.')}
+                className="flex w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-[#171C21] py-3 text-sm font-semibold text-white transition-all hover:border-[#F0A52B]/45 hover:bg-[#1D242A] cursor-pointer"
+              >
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[13px] font-extrabold leading-none">
+                  <span className="bg-gradient-to-br from-[#4285F4] via-[#34A853] to-[#EA4335] bg-clip-text text-transparent">G</span>
+                </span>
+                Continue with Google
+              </button>
+
+              <p className="text-center text-[11px] leading-5 text-[#77818B]">
+                By continuing, you agree to EmberCube&apos;s store terms and policies.
+                <br />
+                Your Minecraft username is used for in-game delivery.
+              </p>
+            </div>
+          </div>
+
+          <p className="mt-5 text-center text-xs text-[#77818B]">
+            Need help with your account?{' '}
+            <button type="button" onClick={() => navigate('/support')} className="font-semibold text-[#FFCA66] hover:text-white cursor-pointer">
+              Contact support
             </button>
-
-
-          </form>
+          </p>
         </div>
       </div>
     );
