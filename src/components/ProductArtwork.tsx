@@ -30,6 +30,15 @@ export const THEME_PALETTES: Record<string, TierPalette> = {
     hoverBorder: 'hover:border-slate-300/60',
     shadow: 'hover:shadow-[0_18px_42px_rgba(148,163,184,0.12)]',
   },
+  bolt: {
+    primary: '#38BDF8',
+    secondary: '#BAE6FD',
+    glow: '#0369A1',
+    metal: '#14222F',
+    border: 'border-sky-400/30',
+    hoverBorder: 'hover:border-sky-400/65',
+    shadow: 'hover:shadow-[0_18px_42px_rgba(56,189,248,0.15)]',
+  },
   knight: {
     primary: '#45C878',
     secondary: '#86EFAC',
